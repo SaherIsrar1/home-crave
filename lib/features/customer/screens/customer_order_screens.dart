@@ -287,11 +287,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         Text('Ordering as ${auth.name}  -  ${auth.phone}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
       ]),
       bottomNavigationBar: BottomActionBar(
-        child: AppButton(
-          label: 'Confirm order  -  ${rs(total)}',
-          loading: _busy,
-          onPressed: (blocked || (!canDeliver && !canPickup) || (seller != null && !seller.openNow)) ? null : () => _place(cart, address, zone),
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (seller != null && !seller.openNow)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text('This kitchen is closed now. Opening hours: ${seller.hours}', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 13)),
+            )
+          else if (blocked)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(address == null ? 'Add a delivery address to continue.' : (zone == null ? 'Your area is outside this chef\'s delivery zones.' : 'Your address is too far for delivery.'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 13)),
+            ),
+          AppButton(
+            label: 'Confirm order  -  ${rs(total)}',
+            loading: _busy,
+            onPressed: (blocked || (!canDeliver && !canPickup) || (seller != null && !seller.openNow)) ? null : () => _place(cart, address, zone),
+          ),
+        ]),
       ),
     );
   }

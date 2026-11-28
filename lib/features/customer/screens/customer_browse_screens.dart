@@ -1,4 +1,4 @@
-import 'package:go_router/go_router.dart';
+﻿import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
@@ -8,6 +8,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/media.dart';
 import '../../../core/utils/geo.dart';
 import '../../../core/widgets/map_widgets.dart';
+import '../../../core/widgets/location_header.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/brand_widgets.dart';
@@ -146,7 +147,7 @@ class SellerRowCard extends StatelessWidget {
     return AppCard(
       onTap: () => context.push('/seller-shop/${seller.id}'),
       child: Row(children: [
-        FoodPhoto(path: seller.profilePath, width: 56, height: 56, radius: 28, emoji: '🍳'),
+        FoodPhoto(path: seller.profilePath, width: 56, height: 56, radius: 28, emoji: 'ðŸ³'),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -183,12 +184,7 @@ class HomeScreen extends StatelessWidget {
           onRefresh: cat.load,
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 16), children: [
             Row(children: [
-              const Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Deliver to', style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600)),
-                  Row(children: [Icon(Icons.place_outlined, size: 16, color: AppColors.terracotta), SizedBox(width: 4), Text('Pir Mahal', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))]),
-                ]),
-              ),
+              const Expanded(child: Align(alignment: Alignment.centerLeft, child: LocationHeader())),
               if (!cart.isEmpty) ...[RoundIconButton(icon: Icons.shopping_bag_outlined, badge: cart.count, onTap: () => context.push('/cart')), const SizedBox(width: 8)],
               RoundIconButton(icon: Icons.notifications_none, badge: unread, onTap: () => context.push('/notifications')),
             ]),
@@ -223,7 +219,7 @@ class HomeScreen extends StatelessWidget {
               SectionHeader('Categories', action: 'See all', onAction: () => context.go('/search')),
               const SizedBox(height: 10),
               SizedBox(
-                height: 92,
+                height: 104,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: cat.categories.length,
@@ -405,7 +401,7 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
           surfaceTintColor: Colors.transparent,
           leading: Padding(padding: const EdgeInsets.all(8), child: RoundIconButton(icon: Icons.arrow_back, onTap: () => context.pop())),
           actions: [Padding(padding: const EdgeInsets.all(8), child: RoundIconButton(icon: fav ? Icons.favorite : Icons.favorite_border, color: AppColors.terracotta, onTap: () => cat.toggleFav('seller', s.id)))],
-          flexibleSpace: FlexibleSpaceBar(background: FoodPhoto(path: s.coverPath ?? s.profilePath, height: 240, radius: 0, emoji: '🍽️')),
+          flexibleSpace: FlexibleSpaceBar(background: FoodPhoto(path: s.coverPath ?? s.profilePath, height: 240, radius: 0, emoji: 'ðŸ½ï¸')),
         ),
         SliverToBoxAdapter(
           child: Padding(
@@ -416,7 +412,7 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
                 radius: 20,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    FoodPhoto(path: s.profilePath, width: 56, height: 56, radius: 28, emoji: '🍳'),
+                    FoodPhoto(path: s.profilePath, width: 56, height: 56, radius: 28, emoji: 'ðŸ³'),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Flexible(child: Text(s.businessName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), const SizedBox(width: 4), const Icon(Icons.verified_user, size: 16, color: AppColors.herbGreen)]), if (s.description.isNotEmpty) Text(s.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12))])),
                   ]),
@@ -500,7 +496,7 @@ class _FoodScreenState extends State<FoodScreen> {
     return Scaffold(
       body: Column(children: [
         Stack(children: [
-          FoodPhoto(path: f.imagePath, height: 300, radius: 0, emoji: '🍛'),
+          FoodPhoto(path: f.imagePath, height: 300, radius: 0, emoji: 'ðŸ›'),
           SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [RoundIconButton(icon: Icons.arrow_back, onTap: () => context.pop()), const Spacer(), RoundIconButton(icon: fav ? Icons.favorite : Icons.favorite_border, color: AppColors.terracotta, onTap: () => cat.toggleFav('food', f.id))]))),
         ]),
         Expanded(
@@ -520,7 +516,7 @@ class _FoodScreenState extends State<FoodScreen> {
                 AppCard(
                   onTap: () => context.push('/seller-shop/${s.id}'),
                   child: Row(children: [
-                    FoodPhoto(path: s.profilePath, width: 42, height: 42, radius: 21, emoji: '🍳'),
+                    FoodPhoto(path: s.profilePath, width: 42, height: 42, radius: 21, emoji: 'ðŸ³'),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(s.businessName, style: const TextStyle(fontWeight: FontWeight.w800)), Text('${s.neighbourhood.isEmpty ? 'Pir Mahal' : s.neighbourhood}  -  ${s.openNow ? 'Open now' : 'Closed'}', style: const TextStyle(color: AppColors.muted, fontSize: 12))])),
                     const Icon(Icons.chevron_right, color: AppColors.muted),
