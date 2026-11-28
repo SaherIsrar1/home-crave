@@ -1,0 +1,97 @@
+\chapter{Requirements Analysis}
+
+\section{Stakeholders and Users}
+\begin{table}[H]
+\centering
+\caption{User roles.}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Role} & \textbf{Description} \\ \midrule
+Customer & Anyone in the service area who orders homemade food. Registers with e-mail and password. \\
+Seller (home chef) & A person who cooks at home and sells through the app. Needs administrator approval before selling. \\
+Administrator & The platform owner. The account is created privately; nobody can register as administrator. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Functional Requirements}
+\begin{longtable}{@{}l L{3.2cm} L{7.8cm}@{}}
+\caption{Functional requirements.}\\
+\toprule
+\textbf{ID} & \textbf{Area} & \textbf{Requirement} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID} & \textbf{Area} & \textbf{Requirement} \\ \midrule
+\endhead
+FR-01 & Account & Register as customer or seller, confirm the e-mail, log in, log out and reset the password by e-mail link. \\
+FR-02 & Account & Edit name, phone and profile picture; manage saved addresses with a map pin. \\
+FR-03 & Seller & Submit a business application; see its status; be approved, rejected or suspended by the administrator. \\
+FR-04 & Seller & Add, edit, hide and delete food items with price, category, picture and optional short video. \\
+FR-05 & Seller & Set delivery zones with fees, pickup on or off, delivery radius, opening hours, open/closed switch and kitchen pin. \\
+FR-06 & Customer & Browse categories, popular food and home chefs; search food and chefs; open a storefront and a food page. \\
+FR-07 & Customer & Add food to a cart that can hold items of \emph{one seller only}. \\
+FR-08 & Customer & Check out with delivery (inside an active zone and radius) or pickup, add notes, pay cash. \\
+FR-09 & Orders & Follow order status live; cancel while pending; see the status history. \\
+FR-10 & Seller & Accept or reject; move the order to preparing, ready or out for delivery, and completed. \\
+FR-11 & Chat & Customer and seller chat about an order: reply, delete own message, clear chat, seen ticks. \\
+FR-12 & Reviews & Rate and review a completed order once; the seller rating updates. \\
+FR-13 & Favourites & Save favourite food and chefs. \\
+FR-14 & Reports & Report a chef, a customer or a review; the administrator resolves reports. \\
+FR-15 & Admin & Dashboard, seller requests, customer list, orders monitor, categories (add, edit, reorder), reviews moderation. \\
+FR-16 & Commission & Commission percentage is set by the administrator; it accrues on completed orders; the administrator records manual settlements; sellers see their balance. \\
+FR-17 & Settings & Administrator can pause ordering or seller sign-up and edit the home banner and support details. \\
+FR-18 & Notifications & In-app list with unread count and push notifications for orders, messages and approvals. \\
+FR-19 & Maps & Show the kitchen and distance to the customer; use the phone location; directions in the maps app. \\ \bottomrule
+\end{longtable}
+
+\section{Business Rules}
+\begin{enumerate}
+  \item A seller cannot sell until the administrator approves the application.
+  \item One order contains food of exactly one seller.
+  \item Prices, delivery fee, total and commission are calculated by the server, never by the phone.
+  \item Delivery is accepted only inside an active zone of the seller and, when both pins exist, inside the seller's radius.
+  \item A kitchen closed by its hours (Pakistan time) or by its switch refuses new orders.
+  \item Status steps are fixed: pending $\rightarrow$ accepted or rejected $\rightarrow$ preparing $\rightarrow$ out for delivery
+        (delivery) or ready for pickup (pickup) $\rightarrow$ completed. A customer may cancel only while pending.
+  \item Commission $=$ food subtotal $\times$ rate (delivery fee excluded) and accrues only when an order is completed.
+  \item A review is allowed once, only for the customer's own completed order.
+  \item A settlement cannot exceed the outstanding balance and the same reference cannot be recorded twice.
+\end{enumerate}
+
+\section{Non-Functional Requirements}
+\begin{table}[H]
+\centering
+\caption{Non-functional requirements.}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Quality} & \textbf{Requirement} \\ \midrule
+Security & Row Level Security on every table; no service key in the app; nobody can change their own role. \\
+Privacy & A customer sees only own orders, addresses and chats; a seller only own orders and menu. \\
+Performance & Lists load in about two seconds on mobile data; chat applies live events without reloading. \\
+Usability & Simple screens, one colour system, clear error messages, large touch targets. \\
+Reliability & Failed notification delivery never blocks an order or message. \\
+Cost & Only free services (Supabase free tier, Firebase messaging, OpenStreetMap). \\
+Compatibility & Android phones (tested on a real device). \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Use Cases}
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[actor/.style={draw,rounded corners,minimum width=2.4cm,minimum height=0.9cm,font=\small},
+  uc/.style={draw,ellipse,minimum width=3.6cm,minimum height=0.8cm,font=\scriptsize,align=center}]
+  \node[actor] (c) at (0,3) {Customer};
+  \node[actor] (s) at (0,0) {Seller};
+  \node[actor] (a) at (0,-3) {Administrator};
+  \node[uc] (u1) at (6,4.2) {Browse and search food};
+  \node[uc] (u2) at (6,3) {Order (delivery or pickup)};
+  \node[uc] (u3) at (6,1.8) {Chat, review, report};
+  \node[uc] (u4) at (6,0.4) {Manage menu, zones, hours};
+  \node[uc] (u5) at (6,-0.8) {Run orders};
+  \node[uc] (u6) at (6,-2) {Approve sellers, categories};
+  \node[uc] (u7) at (6,-3.2) {Reports, reviews};
+  \node[uc] (u8) at (6,-4.4) {Commission settlement};
+  \foreach \u in {u1,u2,u3} {\draw (c) -- (\u);}
+  \foreach \u in {u3,u4,u5,u8} {\draw (s) -- (\u);}
+  \foreach \u in {u6,u7,u8} {\draw (a) -- (\u);}
+\end{tikzpicture}}
+\caption{Use case overview.}
+\end{figure}

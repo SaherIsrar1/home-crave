@@ -1,0 +1,74 @@
+\chapter{Testing and Evaluation}
+
+\section{Testing Strategy}
+Testing combined four levels \cite{sommerville2016,pressman2014}:
+\begin{enumerate}
+  \item \textbf{Automated unit tests} in Flutter (\texttt{flutter test}).
+  \item \textbf{Static analysis} with \texttt{flutter analyze} and the recommended lint rules.
+  \item \textbf{Database scenario checks:} SQL scripts that act as different users and confirm that rules and
+        Row Level Security behave as designed. They were run inside transactions that were rolled back.
+  \item \textbf{Manual system testing} on a real Android phone using the test cases below.
+\end{enumerate}
+
+\section{Automated Tests and Static Analysis}
+\begin{table}[H]
+\centering
+\caption{Automated results.}
+\begin{tabularx}{\textwidth}{@{}l X L{3.2cm}@{}}
+\toprule
+\textbf{Test set} & \textbf{What it covers} & \textbf{Result} \\ \midrule
+\texttt{home\_crave\_test} & Models, order status parsing, money formatting, cart rules. & Passed \\
+\texttt{geo\_test} & Haversine distance and distance text. & Passed \\
+\texttt{seller\_hours\_test} & Opening hours in Pakistan time, overnight hours, 12-hour text, location flag. & Passed \\
+Total & 15 automated tests & \textbf{15 / 15 passed} \\
+\texttt{flutter analyze} & Static analysis of the project & No issues found \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Database Scenario Checks}
+The following rules were proven against the live database:
+\begin{itemize}
+  \item a user cannot make themselves administrator or approve their own seller application;
+  \item prices and totals are calculated on the server whatever the phone sends;
+  \item status steps outside the allowed list are refused;
+  \item a second review of the same order is refused;
+  \item a settlement above the outstanding balance, or with a repeated reference, is refused;
+  \item chat reply to a message of another conversation is refused; delete and clear work for the right person;
+  \item delivery 2\,km from the kitchen is accepted and 20\,km is refused when the radius is 5\,km;
+  \item an order to a kitchen outside its opening hours is refused with the hours in the message.
+\end{itemize}
+
+\section{Manual Test Cases}
+The result column is filled in after running each case on the device.
+\begin{longtable}{@{}l L{5.4cm} L{4.6cm} l@{}}
+\caption{Manual test cases.}\\
+\toprule
+\textbf{ID} & \textbf{Steps} & \textbf{Expected} & \textbf{Result} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID} & \textbf{Steps} & \textbf{Expected} & \textbf{Result} \\ \midrule
+\endhead
+T-01 & Register a customer, confirm e-mail, log in. & Customer home opens. & \\
+T-02 & Register a seller, submit business details. & Status ``Submitted''. & \\
+T-03 & Administrator approves the seller. & Seller phone opens dashboard by itself; notification arrives. & \\
+T-04 & Seller adds food with picture and sets a zone, hours and pin. & Food visible to customers. & \\
+T-05 & Customer adds food from two sellers. & Second seller refused. & \\
+T-06 & Checkout with delivery, address outside the zones. & Reason shown, button disabled. & \\
+T-07 & Checkout while the kitchen is closed. & Closed message with hours. & \\
+T-08 & Place a pickup order, cash. & Order placed screen; seller notified. & \\
+T-09 & Seller accepts, prepares, completes. & Customer sees each step live. & \\
+T-10 & Customer cancels a pending order. & Cancelled; seller notified. & \\
+T-11 & Chat: send, swipe reply, delete, clear. & Works; the other person keeps old messages after clear. & \\
+T-12 & Customer reviews the completed order. & Rating updates; second review refused. & \\
+T-13 & Administrator hides a review. & Seller rating recalculated. & \\
+T-14 & Report a chef; administrator resolves. & Status changes. & \\
+T-15 & Administrator records a settlement; repeat the reference. & Balance drops; duplicate refused. & \\
+T-16 & Close the app, send a message from another phone. & Push pop-up appears. & \\
+T-17 & ``Forgot password'' link. & App opens the new-password screen. & \\
+T-18 & Home shows the GPS city name. & Place name appears; tap refreshes. & \\ \bottomrule
+\end{longtable}
+
+\section{Evaluation}
+All planned features of the requirements chapter were implemented. The security model was verified at database
+level, so even a modified client cannot change prices, skip order steps or read other users' data. The main
+remaining risk is dependence on free tiers: Supabase may pause an inactive project, and the public OpenStreetMap
+tile server is meant for light use.

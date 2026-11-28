@@ -1,0 +1,128 @@
+% ---------------- Title page ----------------
+\begin{titlepage}
+\centering
+{\large\bfseries \UniversityName\par}
+\vspace{2pt}
+{\normalsize \FacultyName\par}
+\vspace{1.2cm}
+% Put your university logo here, e.g. \includegraphics[width=3cm]{university_logo.png}
+\fbox{\parbox[c][2.5cm][c]{2.5cm}{\centering\small\color{gray}University logo}}
+\vspace{1.2cm}
+
+{\Large\bfseries\ProjectTitle\par}
+\vspace{1cm}
+{\large
+\iffinalreport
+Final Year Project Report (Complete)\par
+\else
+Final Year Project Report -- Chapters 1 and 2\\ (7th Semester Submission)\par
+\fi}
+\vspace{0.8cm}
+{\normalsize Submitted in partial fulfilment of the requirements for the degree of\\[2pt]
+\textbf{\DegreeName}\par}
+\vspace{1cm}
+
+\begin{tabular}{l l}
+\textbf{Student:} & \StudentOneName \quad (\StudentOneReg)\\[6pt]
+\textbf{Supervisor:} & \SupervisorName, \SupervisorDesignation\\
+\textbf{Co-Supervisor:} & \CoSupervisorName\\
+\end{tabular}
+
+\vfill
+{\normalsize Session \SessionYears\par}
+{\normalsize \SubmissionMonthYear\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% ---------------- Certificate ----------------
+\chapter*{Certificate of Approval}
+\addcontentsline{toc}{chapter}{Certificate of Approval}
+It is certified that the project titled \textbf{``\ProjectTitle''} was carried out by
+\StudentOneName{} (\StudentOneReg) under my supervision. In my opinion it is
+\iffinalreport fully adequate\else adequate\fi{} in scope and quality as a Final Year Project for the degree of
+\DegreeName.
+
+\vspace{2cm}
+\begin{tabular}{@{}p{7cm}p{7cm}@{}}
+\rule{6cm}{0.4pt} & \rule{6cm}{0.4pt}\\
+Supervisor: \SupervisorName & Head of Department\\
+\SupervisorDesignation & \FacultyName\\
+\end{tabular}
+
+% ---------------- Declaration ----------------
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+I declare that this report and the work described in it are my own, except where I have clearly acknowledged
+the work of others through citations and references. The report has not been submitted to any other university
+or institution for a degree or any other qualification.
+
+\vspace{1.5cm}
+\begin{tabular}{@{}p{6cm}@{}}
+\rule{5.5cm}{0.4pt}\\
+\StudentOneName\\
+\StudentOneReg\\
+\end{tabular}
+
+% ---------------- Acknowledgements ----------------
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+[Write your own acknowledgements here: thank your supervisor, your family, the home chefs and customers of
+Pir Mahal who shared their needs, and any friends who tested the application.]
+
+% ---------------- Abstract ----------------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Many women and men in small cities cook excellent food at home, but they have no safe and simple way to sell it.
+Orders arrive through WhatsApp messages, phone calls and word of mouth; prices are repeated again and again,
+orders are forgotten, and customers cannot tell whether a cook is trustworthy or still open. Large delivery
+platforms serve restaurants, not home kitchens. This project presents \textbf{HomeCrave}, an Android mobile
+marketplace for Pir Mahal with three kinds of users: \emph{customers} browse homemade food and home chefs,
+fill a cart from one chef, pay cash on delivery or pickup, follow the order live, chat with the chef and leave
+reviews; \emph{sellers} (home chefs) apply, are approved by the administrator, publish a menu with photos and
+videos, set delivery zones, opening hours and a delivery radius on a free map, and run each order from
+\emph{accepted} to \emph{completed}; and the \emph{administrator} approves and suspends sellers, manages
+categories, reads reports, moderates reviews and records the manual settlement of the platform commission.
+
+\iffinalreport
+The application is written in Flutter and Dart with a simple MVVM structure, Provider for state management and
+GoRouter for navigation. Supabase provides authentication, a PostgreSQL database protected by Row Level
+Security, file storage and real-time updates, while Firebase Cloud Messaging delivers push notifications. Maps
+use the free OpenStreetMap data. All important rules, such as prices, commission, opening hours, delivery
+distance and the allowed order status steps, are enforced inside the database through checked functions, so the
+app cannot be tricked into breaking them. The system was verified with automated tests, database scenario checks
+and a manual test plan. The result is a complete marketplace with 20 database tables, 47 screens and about
+8\,300 lines of Dart code.
+\else
+This report covers the first two chapters of the project: the introduction (problem, objectives, scope,
+methodology and plan) and the literature review (existing systems, technologies and the gap this project fills).
+The remaining chapters (requirements, design, implementation, testing and conclusion) are completed and
+submitted in the 8th semester together with the working application.
+\fi
+
+{\raggedright\textbf{Keywords:} homemade food, marketplace, Flutter, Supabase, mobile application, MVVM, Row Level Security,
+OpenStreetMap, push notifications.\par}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{@{}l l@{}}
+API & Application Programming Interface\\
+BaaS & Backend as a Service\\
+CRUD & Create, Read, Update, Delete\\
+ER & Entity--Relationship\\
+FCM & Firebase Cloud Messaging\\
+FYP & Final Year Project\\
+JWT & JSON Web Token\\
+MVVM & Model--View--ViewModel\\
+RLS & Row Level Security\\
+RPC & Remote Procedure Call (a database function called from the app)\\
+SQL & Structured Query Language\\
+SRS & Software Requirements Specification\\
+UI / UX & User Interface / User Experience\\
+\end{tabular}
+
+\clearpage
+\pagenumbering{arabic}

@@ -1,0 +1,106 @@
+\chapter{Implementation}
+
+\section{Development Environment}
+Windows computer, Flutter 3.50 with Dart 3.14, Android phone for testing, Supabase project for the backend,
+Firebase project for push messages and Figma for design.
+
+\section{Project Size}
+\begin{table}[H]
+\centering
+\caption{Size of the final system.}
+\begin{tabular}{@{}l r@{}}
+\toprule
+\textbf{Item} & \textbf{Amount} \\ \midrule
+Dart files in \texttt{lib} & 43 \\
+Lines of Dart code & about 8\,300 \\
+Screens & 47 \\
+Database tables & 20 plus 1 helper table \\
+Database migrations & 8 \\
+Edge Functions & 1 (\texttt{send-push}) \\
+Automated tests & 15 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Main Packages}
+\texttt{supabase\_flutter} (backend), \texttt{provider}, \texttt{go\_router}, \texttt{google\_fonts}, \texttt{intl},
+\texttt{flutter\_svg} (logo), \texttt{image\_picker}, \texttt{video\_player}, \texttt{url\_launcher} (call and directions),
+\texttt{flutter\_map}, \texttt{geolocator} and \texttt{geocoding} (maps and place name), \texttt{firebase\_core} and
+\texttt{firebase\_messaging} (push).
+
+\section{Authentication and Roles}
+Supabase Auth handles e-mail confirmation and passwords. A database trigger creates a profile row for each new
+user: customer by default, or seller if the person chose ``I want to sell'', and never administrator. The
+\texttt{AuthViewModel} loads the profile, exposes the role and, for sellers, listens to their application row so
+the screen changes the moment the administrator approves. Password reset sends a link that opens the app on its
+own screen through a custom address (\texttt{homecrave://reset-password}).
+
+\section{Placing an Order}
+The cart ViewModel refuses food from a second seller. At checkout the app shows the zone, fee and distance for
+guidance, but the real decision is taken by the database function \texttt{create\_order}:
+\begin{lstlisting}[language=SQL,caption={Core checks inside create\_order (shortened).}]
+if not sp.open_status then raise exception 'This seller is closed right now'; end if;
+if not public.seller_open_now(sp) then
+  raise exception 'This kitchen is closed now. Opening hours: % - %', ...;
+end if;
+-- delivery: zone must be active and the address inside the radius
+dist := public.distance_km(sp.lat, sp.lng, addr_lat, addr_lng);
+if dist > sp.max_radius_km then
+  raise exception 'This chef delivers within % km, but your address is % km away', ...;
+end if;
+-- prices come from the table, never from the phone
+sub := sub + fi.price * qty;
+\end{lstlisting}
+The function also creates the order items, the status history row, the conversation and a notification for the
+seller, all in one transaction.
+
+\section{Order Status Changes}
+\texttt{set\_order\_status} verifies who is calling and whether the step is allowed. When an order becomes
+completed it writes the commission into the ledger and marks payment as paid; every step notifies the other
+person and is stored in the history.
+
+\section{Chat}
+Each order has one conversation. The chat screen loads recent messages, then applies realtime insert, update and
+delete events one by one instead of reloading, which keeps long chats smooth. It supports swipe-to-reply,
+seen ticks (\texttt{mark\_messages\_read}), deleting your own message and \emph{clear chat}, which hides older
+messages only for the person who cleared (\texttt{chat\_clears}). A policy cannot query its own table, so the check
+that a reply belongs to the same chat is a small \texttt{SECURITY DEFINER} helper.
+
+\section{Maps and Location}
+Sellers pin their kitchen on an OpenStreetMap map and set a radius; customers pin addresses. The storefront shows
+the map and distance, and checkout warns before the server refuses. Home reads the phone GPS and converts it to a
+place name with the Android geocoder; tapping it asks for permission or refreshes. Directions open in the
+phone's maps application.
+
+\section{Reviews, Reports and Moderation}
+\texttt{submit\_review} allows one review per completed order and recalculates the seller rating from visible
+reviews. The administrator can hide or show a review (\texttt{moderate\_review}). Reports from customers and
+sellers go to the administrator, who marks them in review, resolved or dismissed.
+
+\section{Commission}
+The administrator sets the percentage. Each completed order adds its commission to \texttt{commission\_ledger}.
+\texttt{record\_settlement} locks the seller, checks the amount against the outstanding balance, rejects a duplicate
+reference and marks ledger rows settled in order. Sellers see accrued, settled and outstanding amounts.
+
+\section{Push Notifications}
+Every new row in \texttt{notifications} fires a trigger that calls the Edge Function. The function marks the row as
+pushed (so it is sent once), reads the recipient's device tokens, signs in to Google with the service-account
+secret and sends one message per phone; invalid tokens are deleted. In the foreground the app shows its own
+pop-up through a local notification channel. The Edge Function runs as the \texttt{service\_role}, which needs table
+permissions; a missing grant made every call end silently as ``skipped'' during development and was fixed by migration 08.
+
+\section{Challenges and Solutions}
+\begin{table}[H]
+\centering
+\caption{Problems met and how they were solved.}
+\begin{tabularx}{\textwidth}{@{}L{4.6cm} X@{}}
+\toprule
+\textbf{Problem} & \textbf{Solution} \\ \midrule
+Lists came back newest-first in the wrong order & Always pass \texttt{ascending: true} when order matters. \\
+``Infinite recursion in policy'' for chat replies & Move the check into a definer helper function. \\
+Splash screen never ended after restore & Router redirect handles the restored and logged-out states. \\
+Class name clash with Flutter \texttt{Category} & Renamed to \texttt{FoodCategory}. \\
+Pushes never arrived & Granted table permissions to \texttt{service\_role}; added the Firebase secret. \\
+Checkout button silently disabled & Show the reason (closed kitchen, zone, distance) above the button. \\
+Low disk space during builds & Moved temporary and package caches to another drive. \\ \bottomrule
+\end{tabularx}
+\end{table}

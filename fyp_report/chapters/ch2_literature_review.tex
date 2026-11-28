@@ -1,0 +1,73 @@
+\chapter{Literature Review}
+
+\section{Online Food Marketplaces}
+Online food ordering is usually a \emph{two-sided} or \emph{three-sided} marketplace: sellers list products,
+customers order, and in delivery platforms a rider completes the trip. The best known service in Pakistan is
+Foodpanda \cite{foodpanda}, which lists restaurants, charges them a commission and delivers with its own riders.
+Its strengths are reach, tracking and payment options. Its limits for this project are that sellers must be
+registered food businesses, delivery cost is high for small orders, and small cities are served only partly.
+
+\section{Informal Ordering Through Messaging}
+The most common alternative for home cooks is a messaging application. It is free and familiar, but it has clear
+weaknesses: no structured menu, no order record, no status, no ratings, no opening hours, no protection for
+either side and no way for a platform owner to earn or to moderate. This is the gap HomeCrave addresses.
+
+\section{Comparison}
+\begin{table}[H]
+\centering
+\caption{Comparison of approaches.}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+\textbf{Feature} & \textbf{Restaurant apps} & \textbf{Messaging} & \textbf{HomeCrave} \\ \midrule
+Home chefs welcome & Limited & Yes & Yes, with approval \\
+Structured menu and prices & Yes & No & Yes \\
+Order status and history & Yes & No & Yes \\
+Ratings and complaints & Yes & No & Yes \\
+Delivery zone and radius by the seller & No & Informal & Yes, on a map \\
+Opening hours enforced & Yes & No & Yes (Pakistan time) \\
+Commission for platform & Yes & No & Yes, percentage, manual \\
+Works in a small city & Partly & Yes & Yes \\
+Cost of running & High & Free & Free tier \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Technology Review}
+\subsection{Cross-platform mobile development}
+Flutter \cite{flutterdocs} compiles one Dart code base to native Android code and draws its own widgets, which
+gives consistent design and quick iteration. It was chosen over writing separate native apps because a single
+student must deliver three role interfaces in limited time.
+
+\subsection{Architecture and state management}
+Separating the screen from its logic makes code easier to test. The Model--View--ViewModel pattern
+\cite{fowlerpm,gamma1994} keeps views simple while ViewModels hold state and call the backend. In Flutter,
+Provider \cite{providerpkg} offers a light way to expose ViewModels to widgets without heavy frameworks.
+
+\subsection{Backend as a Service and Row Level Security}
+Supabase \cite{supabasedocs} offers a PostgreSQL database with authentication, file storage and realtime updates
+through one API. With Row Level Security \cite{postgresrls}, every table carries policies that decide which rows
+the signed-in user may read or change. Combined with \texttt{SECURITY DEFINER} functions that perform multi-step
+operations (placing an order, changing its status, recording a settlement), the rules live next to the data and
+cannot be skipped by a modified client, a recognised mobile security concern \cite{owaspmobile}.
+
+\subsection{Free maps}
+OpenStreetMap \cite{osm} provides free map data and tiles. The \texttt{flutter\_map} package \cite{fluttermap}
+renders them without an API key, and the phone's GPS is read through \texttt{geolocator} \cite{geolocatorpkg}.
+The usage policy requires an attribution line, which the application shows on every map. Distances are computed
+with the haversine formula, and directions open in the phone's own maps application, so no routing service is
+needed.
+
+\subsection{Notifications}
+Firebase Cloud Messaging \cite{fcmdocs} delivers push messages to Android for free. A database trigger hands each
+new notification to a Supabase Edge Function, which sends it to every registered phone of the recipient.
+
+\section{Usability}
+The interface follows Material guidelines \cite{m3} and Nielsen's heuristics \cite{nngheuristics}: visible
+status (a timeline for each order), clear error messages (for example why a kitchen cannot take an order),
+consistency (one colour system) and error prevention (disabled actions with a reason).
+
+\section{Summary and Gap}
+Restaurant platforms do not fit home kitchens, and messaging does not give structure or trust. A focused
+marketplace that combines approval, menus, local delivery zones on a free map, cash payment, reviews and a
+transparent commission, built entirely on free services, is not available for towns like Pir Mahal. HomeCrave
+fills that gap.

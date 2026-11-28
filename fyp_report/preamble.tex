@@ -1,0 +1,81 @@
+﻿% ---------------------------------------------------------------
+%  Shared preamble for both reports (7th semester and final).
+%  Only standard packages are used so it builds on Overleaf / TeX Live / MiKTeX.
+% ---------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=3.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{amssymb} % provides \checkmark
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit,calc}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+% Only black (and white paper) is used in the report
+\colorlet{gray}{black}  % black and white only, as required
+\definecolor{brandcolor}{gray}{0}
+\definecolor{brandpale}{gray}{1}
+\definecolor{codegray}{gray}{1}
+
+\onehalfspacing
+\emergencystretch=3em % lets long identifiers wrap instead of sticking out of the margin
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+
+% Header / footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Code listings (ASCII only)
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codegray},
+  keywordstyle=\color{brandcolor}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  frame=single, rulecolor=\color{black},
+  breaklines=true, breakatwhitespace=false,
+  columns=fullflexible, showstringspaces=false,
+  xleftmargin=4pt, xrightmargin=4pt,
+  captionpos=b, numbers=none
+}
+\lstdefinelanguage{SQL}{
+  keywords={create,or,replace,function,returns,language,security,definer,set,search_path,as,begin,end,if,then,
+    raise,exception,select,from,where,insert,into,values,update,delete,policy,on,for,to,using,with,check,
+    table,alter,enable,row,level,grant,revoke,execute,and,not,is,null,in,exists,declare,return,perform},
+  morecomment=[l]{--}, morestring=[b]'
+}
+\lstdefinelanguage{Dart}{
+  keywords={class,extends,final,const,void,Future,async,await,return,if,else,for,try,catch,import,
+    static,late,String,int,bool,List,Map,null,this,new,required,override,super,with,get,set,
+    StatelessWidget,StatefulWidget,ChangeNotifier},
+  morecomment=[l]{//}, morestring=[b]'
+}
+
+% Placeholder for a phone screenshot: replace the box with
+% \includegraphics[height=7cm]{screenshots/file.png} when you have the real image.
+\newcommand{\shotbox}[1]{%
+  \fbox{\parbox[c][6.5cm][c]{2.8cm}{\centering\small\color{gray}#1\\[2pt]\scriptsize(insert screenshot)}}}
+
+% Short helper for requirement tables
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Switch used inside shared chapters
+\newif\iffinalreport

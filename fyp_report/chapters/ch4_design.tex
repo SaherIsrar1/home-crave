@@ -1,0 +1,136 @@
+\chapter{System Design}
+
+\section{Architecture Overview}
+The system has three parts (Figure~\ref{fig:arch}): the Flutter client application, the Supabase backend and
+Firebase Cloud Messaging. The application talks to Supabase's secured API with the signed-in user's token, so
+the database decides, row by row, what each person may do.
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[node distance=1cm and 1.2cm,
+  box/.style={draw=brandcolor,fill=brandpale,rounded corners,align=center,minimum width=3cm,minimum height=0.9cm,font=\small},
+  big/.style={draw=gray,dashed,rounded corners,inner sep=8pt},
+  arr/.style={-{Latex[length=2mm]},thick}]
+  \node[box] (v) {Views\\(screens, widgets)};
+  \node[box,below=of v] (vm) {ViewModels\\(Provider)};
+  \node[box,below=of vm] (rep) {Models and\\Supabase client};
+  \node[big,fit=(v)(vm)(rep),label={[font=\small]above:Flutter application}] {};
+  \node[box,right=3.4cm of vm] (auth) {Auth};
+  \node[box,above=0.5cm of auth] (db) {PostgreSQL\\tables + RLS + functions};
+  \node[box,below=0.5cm of auth] (st) {Storage\\(bucket media)};
+  \node[box,below=0.5cm of st] (rt) {Realtime};
+  \node[big,fit=(db)(auth)(st)(rt),label={[font=\small]above:Supabase}] (sbx) {};
+  \node[box,right=2.4cm of sbx] (edge) {Edge Function\\send-push};
+  \node[box,below=0.8cm of edge] (fcm) {Firebase Cloud\\Messaging};
+  \draw[arr] (v) -- (vm);
+  \draw[arr,<->] (vm) -- (rep);
+  \draw[arr,<->] (rep) -- ++(2.1,0) |- (auth);
+  \draw[arr] (sbx) -- (edge);
+  \draw[arr] (edge) -- (fcm);
+  \draw[arr,dashed] (fcm.south) -- ++(0,-0.6) -| (rep.south);
+\end{tikzpicture}}
+\caption{System architecture.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Why this architecture}
+\begin{itemize}
+  \item \textbf{Rules in the database:} the phone is not trusted; checked functions enforce every rule.
+  \item \textbf{MVVM:} screens only draw; ViewModels hold state; models parse database rows.
+  \item \textbf{Realtime:} orders, messages and notifications arrive without manual refresh.
+  \item \textbf{Free tier:} all parts run on free plans.
+\end{itemize}
+
+\section{Application Structure}
+The code is organised by feature: \texttt{auth}, \texttt{customer}, \texttt{seller}, \texttt{admin}, \texttt{chat},
+\texttt{notifications} and \texttt{common}, each with \texttt{screens} and \texttt{viewmodels}. Shared code lives in
+\texttt{core} (theme, router, widgets, utilities, push service). Ten providers are created at the top of the app
+and rebuilt when the user changes, so no data leaks between accounts.
+
+\section{Navigation}
+GoRouter redirects each user to the home of their role after login. Customers have a bottom bar with Home,
+Search, Orders, Favourites and Profile; sellers with Dashboard, Orders, Menu, Messages and Profile; the
+administrator with Dashboard, Sellers, Orders, Commission and More. A seller whose application is not approved
+is held on a status screen and moves forward by itself when the administrator approves.
+
+\section{Database Design}
+\subsection{Entities}
+{\raggedright\sloppy Twenty tables are used: \texttt{profiles}, \texttt{app\_settings}, \texttt{seller\_profiles},
+\texttt{seller\_applications}, \texttt{categories}, \texttt{food\_items}, \texttt{seller\_delivery\_zones},
+\texttt{customer\_addresses}, \texttt{favourites}, \texttt{orders}, \texttt{order\_items},
+\texttt{order\_status\_history}, \texttt{conversations}, \texttt{messages}, \texttt{reviews},
+\texttt{commission\_ledger}, \texttt{commission\_settlements}, \texttt{reports}, \texttt{notifications} and
+\texttt{device\_tokens}. A further table, \texttt{chat\_clears}, records when a person cleared a chat.\par}
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[ent/.style={draw,rounded corners,align=center,minimum width=2.6cm,minimum height=0.8cm,font=\scriptsize},
+  rel/.style={thick}]
+  \node[ent] (p) at (0,0) {profiles};
+  \node[ent] (sp) at (5,2) {seller\_profiles};
+  \node[ent] (fi) at (10,2) {food\_items};
+  \node[ent] (z) at (10,3.6) {delivery\_zones};
+  \node[ent] (o) at (5,-0.5) {orders};
+  \node[ent] (oi) at (10,-0.5) {order\_items};
+  \node[ent] (cv) at (5,-3) {conversations};
+  \node[ent] (m) at (10,-3) {messages};
+  \node[ent] (r) at (0,-3) {reviews};
+  \node[ent] (cl) at (5,-5) {commission\_ledger};
+  \node[ent] (cs) at (10,-5) {settlements};
+  \draw[rel] (p) -- node[above,font=\tiny]{1:1} (sp);
+  \draw[rel] (sp) -- (fi); \draw[rel] (sp) -- (z);
+  \draw[rel] (p) -- (o); \draw[rel] (sp) -- (o); \draw[rel] (o) -- (oi);
+  \draw[rel] (o) -- (cv); \draw[rel] (cv) -- (m); \draw[rel] (o) -- (r);
+  \draw[rel] (o) -- (cl); \draw[rel] (sp) to[bend left=15] (cs);
+\end{tikzpicture}}
+\caption{Main entities and their relations (simplified).}
+\end{figure}
+
+\subsection{Order snapshot}
+An order stores the item names, unit prices, delivery zone, address and customer name \emph{as they were} when
+the order was placed, together with the commission rate. Later price or profile changes never rewrite history.
+
+\section{Security Design}
+\begin{table}[H]
+\centering
+\caption{Security measures.}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Threat} & \textbf{Measure} \\ \midrule
+Reading other people's data & Row Level Security on every table. \\
+Changing a price or status directly & Orders, reviews, ledger and settlements have no write policy; only checked functions write. \\
+Becoming admin or seller by editing a row & Triggers restore protected columns; the sign-up trigger never creates an admin. \\
+Uploading into someone else's folder & Storage policy: upload only into the folder named by your own user id. \\
+Leaked service key & Only the publishable key is in the app; the service key stays in the Edge Function. \\
+Duplicate settlement or review & Unique constraints and checks inside the functions. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Order Workflow}
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[st/.style={draw,rounded corners,align=center,minimum width=2.2cm,minimum height=0.8cm,font=\scriptsize},
+  arr/.style={-{Latex[length=2mm]},thick}]
+  \node[st] (p) at (0,0) {Pending};
+  \node[st] (a) at (3.2,0) {Accepted};
+  \node[st] (pr) at (6.4,0) {Preparing};
+  \node[st] (o) at (9.6,0.9) {Out for delivery};
+  \node[st] (rp) at (9.6,-0.9) {Ready for pickup};
+  \node[st] (c) at (12.8,0) {Completed};
+  \node[st] (rj) at (3.2,-1.8) {Rejected};
+  \node[st] (cn) at (0,-1.8) {Cancelled};
+  \draw[arr] (p)--(a); \draw[arr] (a)--(pr); \draw[arr] (pr)--(o); \draw[arr] (pr)--(rp);
+  \draw[arr] (o)--(c); \draw[arr] (rp)--(c); \draw[arr] (p)--(cn); \draw[arr] (p)--(rj);
+\end{tikzpicture}}
+\caption{Allowed order status steps.}
+\end{figure}
+
+\section{User Interface Design}
+The design was prepared in Figma before coding: a brand kit (cream background, terracotta primary, herb green for
+success, dark brown text, Nunito font), then customer, seller and admin screens at phone size. The logo shows a
+mother cooking at a pot with hearts above, to express ``homemade with love''.
+\begin{figure}[H]
+\centering
+\shotbox{Home}\quad\shotbox{Storefront}\quad\shotbox{Checkout}\quad\shotbox{Order timeline}
+\caption{Selected customer screens (insert real screenshots).}
+\end{figure}

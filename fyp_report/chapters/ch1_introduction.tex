@@ -1,0 +1,99 @@
+\chapter{Introduction}
+
+\section{Background}
+Home cooking is a large informal economy in Pakistan. In towns such as Pir Mahal, many households prepare
+biryani, traditional dishes, snacks, cakes and bakery items and sell them to neighbours. Customers find them
+through family contacts, social media groups and WhatsApp status updates. This works at a very small scale, but
+it does not grow: the cook must answer every message, repeat the menu and prices, remember who ordered what and
+chase payments, while the customer cannot see ratings, opening hours or whether the cook delivers to their street.
+
+Food delivery platforms exist, but they are built for restaurants with a kitchen, a licence and a delivery fleet
+\cite{foodpanda}. A home chef who cooks twenty portions a day cannot use them, and they do not usually serve
+smaller cities. Mobile phones, however, are everywhere, and the tools needed to build a focused marketplace
+(cross-platform frameworks, hosted databases, free maps and free push notifications) are now available at no
+cost for a project of this size \cite{flutterdocs,supabasedocs,osm}.
+
+\section{Problem Statement}
+Home chefs in Pir Mahal have no dedicated, trustworthy and easy way to present their food, receive orders and
+build a reputation, and customers have no single place to discover homemade food nearby, know whether a kitchen
+is open, and order with confidence. Existing orders through chat are unstructured, easy to forget, impossible to
+audit and give the platform owner no way to approve cooks, handle complaints or earn a fair commission.
+
+\section{Objectives}
+The aim of the project is to design, build and test an Android application, \textbf{HomeCrave}, that works as a
+local marketplace for homemade food. The specific objectives are:
+\begin{enumerate}
+  \item to let customers browse food and home chefs, order from one chef at a time, and follow the order;
+  \item to let home chefs apply, be approved, publish a menu with photos and short videos, and run orders;
+  \item to give the administrator control over sellers, categories, complaints, reviews and commission;
+  \item to support cash payment, delivery inside seller-defined zones and pickup from the kitchen;
+  \item to show kitchens and delivery distance on a free map and enforce each chef's delivery radius;
+  \item to keep all important rules in the database so they cannot be bypassed from the phone;
+  \item to notify users instantly (in-app and push) and let customer and chef talk about an order;
+  \item to build the whole system with free technology.
+\end{enumerate}
+
+\section{Scope}
+\subsection{In scope}
+Three roles (customer, seller, administrator); registration with e-mail confirmation and password reset;
+seller application and approval; menu with images and video; categories; search; cart limited to one seller;
+checkout with delivery or pickup; cash payment; order status workflow with history; chat per order; reviews and
+ratings; favourites; saved addresses with a map pin; reports and complaints; percentage commission with manual
+settlement; opening hours in Pakistan time; admin dashboard and settings; notifications.
+
+\subsection{Out of scope}
+Online card or wallet payment, automatic payout, delivery-rider tracking, multi-language screens, an iPhone
+version and a web dashboard. These are listed as future work in Chapter 7.
+
+\section{Significance}
+For home chefs the application provides a shop window, an order book and a reputation. For customers it gives
+choice, transparency and safety through approval, reviews and complaints. For the platform owner it provides a
+fair, automatically calculated commission. For the student it is a complete exercise in mobile development,
+database security and software engineering practice.
+
+\section{Methodology}
+An incremental, Agile-style process was followed \cite{agile2001,sommerville2016}. The requirements were first
+written as a document (users, features, rules and a colour system). A design phase followed in Figma
+(brand kit, then customer, seller and admin screens) and was approved before coding. Development then proceeded
+module by module: authentication, seller onboarding, catalogue, orders, chat, reviews, administration, maps,
+and notifications. After each module the database rules were tested with scripted scenarios and the screens were
+tested on a real Android phone. The architecture uses MVVM \cite{fowlerpm,gamma1994} with Provider \cite{providerpkg}.
+
+\section{Technologies Used}
+\begin{table}[H]
+\centering
+\caption{Technology choices.}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Part} & \textbf{Choice and reason} \\ \midrule
+Client & Flutter and Dart \cite{flutterdocs,dartdocs}: one code base, fast development, rich widgets. \\
+State & Provider \cite{providerpkg} with simple ViewModels. \\
+Navigation & GoRouter \cite{gorouterpkg}: role-based redirects and bottom-navigation shells. \\
+Backend & Supabase \cite{supabasedocs}: authentication, PostgreSQL, storage, realtime, Edge Functions. \\
+Security & PostgreSQL Row Level Security \cite{postgresrls} and checked database functions. \\
+Maps & OpenStreetMap tiles \cite{osm} through \texttt{flutter\_map} \cite{fluttermap}; GPS by \texttt{geolocator} \cite{geolocatorpkg}. \\
+Push & Firebase Cloud Messaging \cite{fcmdocs}. \\
+Design & Figma; Material 3 guidelines \cite{m3}. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Project Plan}
+\begin{table}[H]
+\centering
+\caption{Work plan.}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Phase} & \textbf{Work} & \textbf{Output} \\ \midrule
+1 & Requirements, user roles, rules, colour system & Requirements document \\
+2 & Figma design: brand kit, customer, seller, admin & Approved designs \\
+3 & Database design, security rules, functions & 20 tables, policies, functions \\
+4 & Flutter modules: auth, seller, catalogue, orders & Working core \\
+5 & Chat, reviews, reports, admin, commission & Complete workflows \\
+6 & Maps, opening hours, push notifications, polish & Final features \\
+7 & Testing, documentation, release APK & Report and application \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Report Organisation}
+Chapter~2 reviews existing systems and technologies. Chapter~3 states the requirements. Chapter~4 presents the
+design, Chapter~5 the implementation, Chapter~6 the tests, and Chapter~7 concludes with limitations and future work.

@@ -1,0 +1,25 @@
+% 8th semester submission: the complete final report.
+\documentclass[12pt,a4paper]{report}
+\input{preamble}
+\input{personal_details}
+\finalreporttrue
+
+\begin{document}
+\input{frontmatter}
+
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_literature_review}
+\input{chapters/ch3_requirements}
+\input{chapters/ch4_design}
+\input{chapters/ch5_implementation}
+\input{chapters/ch6_testing}
+\input{chapters/ch7_conclusion}
+
+\bibliographystyle{ieeetr}
+\addcontentsline{toc}{chapter}{References}
+\bibliography{references}
+
+\appendix
+\input{chapters/appendices}
+
+\end{document}

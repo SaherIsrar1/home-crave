@@ -1,0 +1,32 @@
+\chapter{Conclusion and Future Work}
+
+\section{Conclusion}
+This project delivered HomeCrave, a complete Android marketplace for homemade food in Pir Mahal. Customers can
+discover chefs and food, order with cash, follow the order, chat and review; home chefs can be approved,
+publish a menu, set zones, hours and a delivery radius on a free map, and run their orders; and the
+administrator can control sellers, categories, complaints, reviews and commission. The most important design
+decision was to keep every business rule inside the database through Row Level Security and checked functions,
+which makes the system safe even if the phone application is modified. The whole solution runs on free services.
+
+The objectives of Chapter~1 were met: the three roles, one-seller carts, cash payment, delivery and pickup,
+maps and radius, notifications, chat and moderation are all working, and the work was tested at unit, database
+and device level.
+
+\section{Limitations}
+\begin{itemize}
+  \item Payment is cash only; commission is settled manually.
+  \item Android only; screens are in English.
+  \item The free hosting tier can pause an inactive database.
+  \item The public map tile server is suited to light use.
+  \item Delivery is arranged by the seller; there is no rider tracking.
+\end{itemize}
+
+\section{Future Work}
+\begin{itemize}
+  \item Online payment through a local wallet or bank gateway and automatic settlement.
+  \item Urdu language and right-to-left layout.
+  \item Delivery-rider mode with live location.
+  \item Scheduled orders and daily specials.
+  \item An iPhone build and a web dashboard for the administrator.
+  \item Self-hosted or paid map tiles if usage grows.
+\end{itemize}

@@ -1,0 +1,50 @@
+\chapter{Database Migrations}
+\begin{table}[H]
+\centering
+\caption{Supabase migrations applied in order (files in \texttt{supabase/migrations}).}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{No.} & \textbf{Content} \\ \midrule
+01 & Core tables, enumerated types, seed categories and settings \\
+02 & Helper functions, triggers and the checked functions (orders, reviews, commission, administration) \\
+03 & Row Level Security policies, grants, storage bucket and realtime publication \\
+04 & Push trigger that calls the Edge Function \\
+05 & Chat: reply, delete own message, clear chat \\
+06 & Map coordinates, distance function and radius check \\
+07 & Opening hours, home banner, advisor fixes (search paths, indexes, category policies) \\
+08 & Table permissions for the \texttt{service\_role} used by the Edge Function \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Checked Database Functions}
+\begin{table}[H]
+\centering
+\caption{Functions the app calls instead of writing tables directly.}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Function} & \textbf{Purpose} \\ \midrule
+\texttt{submit\_seller\_application} & Seller applies or re-applies. \\
+\texttt{review\_seller\_application} & Administrator approves, rejects or marks under review. \\
+\texttt{set\_seller\_suspension}, \texttt{set\_account\_status} & Suspend or reactivate. \\
+\texttt{create\_order} & Validate and place an order. \\
+\texttt{set\_order\_status} & Allowed status steps. \\
+\texttt{submit\_review}, \texttt{moderate\_review} & Review once; hide or show. \\
+\texttt{seller\_commission\_summary}, \texttt{commission\_balances} & Balances. \\
+\texttt{record\_settlement} & Manual settlement. \\
+\texttt{admin\_stats}, \texttt{resolve\_report} & Dashboard numbers; complaints. \\
+\texttt{mark\_messages\_read}, \texttt{clear\_chat} & Chat ticks and clearing. \\
+\texttt{register\_device\_token} & Save the phone for push. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Setup Guide}
+\begin{enumerate}
+  \item Create a Supabase project and run the migrations 01 to 08 in order.
+  \item Deploy the Edge Function \texttt{send-push} and add the secret \texttt{FCM\_SERVICE\_ACCOUNT}.
+  \item Put the project address and publishable key in \texttt{supabase\_config.dart}.
+  \item Add the redirect \texttt{homecrave://reset-password} in Supabase Authentication settings.
+  \item Create the administrator in Supabase (Authentication, Users) and set the role in \texttt{profiles}.
+  \item Run \texttt{flutter build apk --release}.
+\end{enumerate}
