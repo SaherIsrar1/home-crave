@@ -1,0 +1,78 @@
+# HomeCrave - Backend (Supabase)
+
+Project: **home crave** - URL `https://dmgscczhdzinsonahqpy.supabase.co` - region ap-southeast-1.
+Only the *publishable* key is inside the app (`lib/core/config/supabase_config.dart`). Never put a service-role key in the app.
+This is a **separate** project from Moments Salon (the requirements document asks for two separate databases).
+
+## What is set up (migrations 01-03)
+| Part | What it does |
+|---|---|
+| **Auth** | Email + password. A trigger creates a `profiles` row for every sign-up: role `customer`, or `seller` if the person chose "I want to sell". Nobody can sign up as admin, and nobody can change their own role. |
+| **Tables (20)** | `profiles`, `app_settings`, `seller_profiles`, `seller_applications`, `categories`, `food_items`, `seller_delivery_zones`, `customer_addresses`, `favourites`, `orders`, `order_items`, `order_status_history`, `conversations`, `messages`, `reviews`, `commission_ledger`, `commission_settlements`, `reports`, `notifications`, `device_tokens`. Money uses `numeric`; orders store name/price **snapshots**. |
+| **Row Level Security** | On every table. Customers see only their own orders, addresses, favourites and chats. Sellers see only their own menu, zones, orders and commission. Only the admin approves sellers, manages categories, records settlements and reads everything. Direct writes to orders, reviews, ledger and settlements are not possible: they go through checked functions. |
+| **Checked functions (RPC)** | `submit_seller_application`, `review_seller_application`, `set_seller_suspension`, `set_account_status`, `create_order`, `set_order_status`, `submit_review`, `moderate_review`, `seller_commission_summary`, `commission_balances`, `record_settlement`, `admin_stats`, `resolve_report`, `mark_messages_read`, `register_device_token`. |
+| **Storage** | Public-read bucket `media` (JPG/PNG/WebP/MP4, max 20 MB). Everyone can only upload into their own folder `<user id>/...`. |
+| **Realtime** | `orders`, `messages`, `notifications`, `seller_applications`, `seller_profiles`. |
+| **Seed** | 9 food categories and the settings row (commission 10%). |
+
+## Rules enforced by the database
+* A seller cannot sell (or even add a menu) until the admin sets `approved`; suspended sellers disappear from customers' screens.
+* **One order = one seller.** `create_order` checks: customer role and active account, ordering switched on, seller approved and open, every item belongs to that seller and is available, delivery only inside an active zone of the seller (fee comes from the zone), pickup only if enabled, at most 5 pending orders. Subtotal, delivery fee, total and commission are **calculated on the server** (commission rate is snapshotted).
+* Order status moves one step at a time: customer can cancel only `pending`; seller: pending -> accepted/rejected -> preparing -> out_for_delivery (delivery) or ready_for_pickup (pickup) -> completed. Every change is written to `order_status_history` and the other person is notified.
+* Commission = food subtotal x rate, **accrues only when an order is completed** (delivery fee excluded). The admin records manual settlements: amount must be positive and not above the outstanding balance, and the same reference cannot be recorded twice.
+* A review is allowed once, only for your own completed order; the seller's rating is recalculated.
+* Chat conversations are created with the order; only the customer and that seller can read or write.
+
+## Create the admin account (private - there is no public admin sign-up)
+1. Dashboard -> **Authentication -> Users -> Add user -> Create new user**: enter the admin email and a strong password, tick **Auto Confirm User**.
+2. Dashboard -> **SQL Editor**, run (replace the email):
+   ```sql
+   update public.profiles set role = 'admin' where email = 'ADMIN_EMAIL_HERE';
+   ```
+3. In the app tap **Admin sign-in** at the bottom of the login screen.
+
+## Rebuild the backend from scratch
+The whole backend lives in this repo. In a new Supabase project: run `supabase/migrations/01_...sql` to `07_...sql` in order in the SQL Editor (change the project URL inside `04_push_trigger.sql`), deploy `supabase/functions/send-push/index.ts` (verify-JWT off), and put the new URL and publishable key into `lib/core/config/supabase_config.dart`.
+
+## One-time dashboard settings
+1. **Authentication -> URL Configuration -> Redirect URLs**: add `homecrave://reset-password` (the "Forgot password" e-mail link opens the app on its own screen).
+2. **Authentication -> Passwords**: turn on leaked-password protection.
+3. **Edge Functions -> Secrets**: add `FCM_SERVICE_ACCOUNT` = the Firebase service-account JSON of project `home-crave` (Firebase console -> Project settings -> Service accounts -> Generate new private key). Never commit this file.
+
+## Push notifications (Firebase Cloud Messaging)
+The app saves each phone's token (`register_device_token`). Every new `notifications` row triggers the Edge Function `send-push`, which sends it once to all of that person's phones (channel `homecrave_default`). Without the secret above, only in-app live notifications work.
+
+## Test checklist
+1. Register a seller ("I want to sell") -> fill business details -> status "Submitted".
+2. Admin: Sellers -> Review -> **Approve**. The seller's phone moves to the dashboard by itself.
+3. Seller: add food (picture, price), set delivery zones (e.g. "Islam Pura") and pickup.
+4. Register a customer -> add an address in the same neighbourhood -> add food to the cart -> checkout (cash).
+5. Seller: accept -> preparing -> out for delivery -> completed. Customer: follows live and then reviews.
+6. Admin: Commission -> Settle -> check the balance drops and a duplicate reference is refused.
+7. Security: a customer cannot open another customer's order; a seller cannot edit another seller's menu; nobody can approve themselves.
+
+## Good to know
+* Free plan: projects can pause after inactivity (see the Moments Salon keep-awake GitHub job for a workaround).
+* Turn on leaked-password protection under Authentication -> Passwords.
+
+## Added later (migrations 04-06)
+| Part | What it does |
+|---|---|
+| **Push** (04) | Trigger on `notifications` calls the Edge Function `send-push` (needs the secret `FCM_SERVICE_ACCOUNT` for Firebase project `home-crave`). Channel id `homecrave_default`. |
+| **Chat: reply, seen, clear, delete** (05) | `messages.reply_to / reply_preview / reply_sender` (a reply must be in the same chat: `reply_target_ok`), seen ticks from `read_at`, `clear_chat` + `chat_clears` hide old messages for one person only, and you can delete your own messages. The app applies live events one by one, so chats do not lag. |
+| **Free maps** (06) | `seller_profiles.lat / lng` (kitchen pin) and `customer_addresses.lat / lng` (already existed). `distance_km()` (haversine) and `create_order` refuse **delivery** when both pins exist and the address is farther than the chef's `max_radius_km`. Without a pin only the neighbourhood zone rule applies. |
+
+## Opening hours, banner, reviews, hardening (migration 07)
+* **Opening hours**: `seller_open_now()` uses Pakistan time (`Asia/Karachi`); `create_order` refuses a closed kitchen ("This kitchen is closed now. Opening hours: ..."). The app greys out checkout with the same rule.
+* **Home banner**: admin edits `promo_active / promo_title / promo_text / promo_emoji` in Settings; customers see it on Home.
+* **Reviews moderation**: Admin -> More -> Customer reviews hides/shows a review (`moderate_review`); hidden reviews leave the chef's rating.
+* **Reports**: customers can report a chef, chefs can report a customer from an order; the admin resolves them in Reports.
+* Advisor fixes: fixed `search_path` on trigger helpers, indexes on all foreign keys, one RLS policy per action on `categories`.
+
+## Final test list (do on the phone)
+Register customer + seller (two phones), approve the seller as admin, add menu + zone + opening hours, order, chat (reply, swipe, clear), push pop-up with the app closed, review, hide the review as admin, record a settlement, "Forgot password" link.
+
+## Maps (free, no key)
+* Map tiles: OpenStreetMap through the `flutter_map` package (credit line "OpenStreetMap contributors" is shown on every map, as their licence requires). The public tile server is meant for light use; if the app grows, switch the `urlTemplate` in `lib/core/widgets/map_widgets.dart` to a free-tier provider (MapTiler, Stadia) or self-host.
+* "Use my location" uses the phone GPS (`geolocator`); directions open the phone's own maps app (`geo:` link), so no routing service is needed.
+* Seller: More > Profile > Business profile > Pin your kitchen. Customer: address form > Pin on the map; the storefront shows the map and the distance; checkout checks the radius.
