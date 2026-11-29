@@ -9,6 +9,8 @@ import '../../features/chat/screens/chat_screens.dart';
 import '../../features/customer/screens/customer_account_screens.dart';
 import '../../features/customer/screens/customer_browse_screens.dart';
 import '../../features/customer/screens/customer_order_screens.dart';
+import '../../features/customer/screens/rewards_screen.dart';
+import '../../features/seller/screens/seller_earnings_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/seller/screens/seller_main_screens.dart';
 import '../../features/seller/screens/seller_onboarding_screens.dart';
@@ -117,6 +119,7 @@ GoRouter createRouter(AuthViewModel auth) {
       GoRoute(path: '/review/:id', builder: (_, s) => ReviewScreen(orderId: s.pathParameters['id']!)),
       GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
       GoRoute(path: '/addresses', builder: (_, _) => const AddressesScreen()),
+      GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/address/new', builder: (_, _) => const AddressFormScreen()),
       GoRoute(path: '/address/:id', builder: (_, s) => AddressFormScreen(addressId: s.pathParameters['id'])),
 
@@ -140,6 +143,7 @@ GoRouter createRouter(AuthViewModel auth) {
       GoRoute(path: '/seller/business', builder: (_, _) => const BusinessProfileScreen()),
       GoRoute(path: '/seller/commission', builder: (_, _) => const SellerCommissionScreen()),
       GoRoute(path: '/seller/reviews', builder: (_, _) => const SellerReviewsScreen()),
+      GoRoute(path: '/seller/earnings', builder: (_, _) => const SellerEarningsScreen()),
 
       // ---------------- admin ----------------
       StatefulShellRoute.indexedStack(

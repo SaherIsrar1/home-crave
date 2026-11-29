@@ -16,6 +16,9 @@ import '../../common/order_widgets.dart';
 import '../../common/report_dialog.dart';
 import '../viewmodels/customer_view_models.dart';
 import '../../../core/utils/geo.dart';
+import '../../../core/utils/media.dart';
+import 'rewards_screen.dart';
+import '../../../core/widgets/media_picker_box.dart';
 
 void _toast(BuildContext context, String? error, String ok) {
   if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error ?? ok)));
@@ -114,6 +117,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String? _promoApplied;
   String? _promoMsg;
   bool _promoBusy = false;
+  List<RewardRow> _rewards = [];
 
   @override
   void initState() {
@@ -145,6 +149,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (s != null) _delivery = s.deliveryEnabled;
     try {
       _zones = await cat.zonesFor(sid, refresh: true);
+    } catch (_) {}
+    try {
+      _rewards = (await loadRewards()).where((r) => !r.used).toList();
     } catch (_) {}
     if (mounted) setState(() => _zonesLoaded = true);
   }
@@ -322,6 +329,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           const SizedBox(width: 10),
           Padding(padding: const EdgeInsets.only(top: 4), child: AppButton(label: 'Apply', small: true, loading: _promoBusy, onPressed: () => _applyPromo(cart.subtotal))),
         ]),
+        if (_rewards.isNotEmpty && _promoApplied == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(spacing: 8, runSpacing: 6, children: [
+              for (final r in _rewards)
+                ActionChip(
+                  avatar: const Icon(Icons.card_giftcard, size: 16, color: AppColors.terracotta),
+                  label: Text('${r.code}  -  ${rs(r.amount)} off', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  onPressed: () {
+                    _promo.text = r.code;
+                    _applyPromo(cart.subtotal);
+                  },
+                ),
+            ]),
+          ),
         if (_promoApplied != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Code $_promoApplied applied: you save ${rs(_discount)}', style: const TextStyle(color: AppColors.herbGreen, fontWeight: FontWeight.w700, fontSize: 13)))
         else if (_promoMsg != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_promoMsg!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 13))),
         const SizedBox(height: 16),
@@ -601,6 +623,7 @@ class ReviewScreen extends StatefulWidget {
 class _ReviewScreenState extends State<ReviewScreen> {
   int _rating = 5;
   final _text = TextEditingController();
+  PickedMedia? _photo;
   bool _busy = false;
   static const _words = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
@@ -627,6 +650,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
         const SizedBox(height: 16),
         AppTextField(hint: 'Share your experience (optional)', controller: _text, maxLines: 4, maxLength: 800),
         const SizedBox(height: 12),
+        SizedBox(height: 120, child: MediaPickerBox(label: 'Add a food photo (optional)', picked: _photo, existingPath: null, onPicked: (m) => setState(() => _photo = m), onRemove: () => setState(() => _photo = null))),
+        const SizedBox(height: 12),
         const AppCard(color: AppColors.greenTint, borderColor: AppColors.greenTint, padding: EdgeInsets.all(12), child: Row(children: [Icon(Icons.check, size: 16, color: AppColors.herbGreen), SizedBox(width: 8), Expanded(child: Text('Only customers with a completed order can review a seller.', style: TextStyle(color: AppColors.herbGreen, fontSize: 12, fontWeight: FontWeight.w700)))])),
         const SizedBox(height: 20),
         SizedBox(
@@ -638,7 +663,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 ? null
                 : () async {
                     setState(() => _busy = true);
-                    final err = await vm.review(o, _rating, _text.text);
+                    final err = await vm.review(o, _rating, _text.text, photo: _photo);
                     if (!context.mounted) return;
                     setState(() => _busy = false);
                     _toast(context, err, 'Thank you for your review!');

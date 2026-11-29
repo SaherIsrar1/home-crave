@@ -147,14 +147,14 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Public registration creates a customer, or a seller account when [asSeller] is true
   /// (a database trigger decides; nobody can register as admin).
-  Future<AuthResult> register(String name, String phone, String email, String password, {bool asSeller = false}) async {
+  Future<AuthResult> register(String name, String phone, String email, String password, {bool asSeller = false, String referral = ''}) async {
     _isLoading = true;
     notifyListeners();
     try {
       final res = await supabase.auth.signUp(
         email: email.trim(),
         password: password,
-        data: {'full_name': name.trim(), 'phone': phone.trim(), if (asSeller) 'intended_role': 'seller'},
+        data: {'full_name': name.trim(), 'phone': phone.trim(), if (asSeller) 'intended_role': 'seller', if (!asSeller && referral.trim().isNotEmpty) 'referral_code': referral.trim()},
       );
       if (res.session == null) return const AuthResult(ok: true, needsEmailConfirmation: true);
       await _onSession(res.session);

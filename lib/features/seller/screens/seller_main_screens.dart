@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import '../../../core/utils/receipt_pdf.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -373,6 +374,8 @@ class SellerOrderDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           OrderTotals(order: o, showCommission: true),
+          const SizedBox(height: 12),
+          AppButton(label: 'Print or save order slip (PDF)', kind: AppButtonKind.secondary, icon: Icons.print_outlined, onPressed: () => printOrderSlip(o, kitchenName: context.read<AuthViewModel>().seller?.businessName ?? '')),
           if (o.conversationId != null) ...[
             const SizedBox(height: 12),
             AppButton(label: 'Chat with customer', kind: AppButtonKind.secondary, icon: Icons.chat_bubble_outline, onPressed: () => context.push('/chat/${o.conversationId}?title=${Uri.encodeComponent(o.customerName)}&sub=${Uri.encodeComponent('Order #${o.number}')}')),
@@ -472,6 +475,8 @@ class SellerProfileScreen extends StatelessWidget {
                 row(Icons.storefront_outlined, 'Business profile', '/seller/business'),
                 const Divider(),
                 row(Icons.local_shipping_outlined, 'Delivery and pickup', '/seller/delivery'),
+                const Divider(),
+                row(Icons.show_chart, 'Earnings charts', '/seller/earnings'),
                 const Divider(),
                 row(Icons.percent, 'Sales and commission', '/seller/commission'),
                 const Divider(),

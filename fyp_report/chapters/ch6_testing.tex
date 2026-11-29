@@ -20,7 +20,8 @@ Testing combined four levels \cite{sommerville2016,pressman2014}:
 \texttt{home\_crave\_test} & Models, order status parsing, money formatting, cart rules. & Passed \\
 \texttt{geo\_test} & Haversine distance and distance text. & Passed \\
 \texttt{seller\_hours\_test} & Opening hours in Pakistan time, overnight hours, 12-hour text, location flag. & Passed \\
-Total & 15 automated tests & \textbf{15 / 15 passed} \\
+\texttt{update\_features\_test} & Daily limit, scheduled order and discount fields, review photo and reply, verified flag, promo text. & Passed \\
+Total & 20 automated tests & \textbf{20 / 20 passed} \\
 \texttt{flutter analyze} & Static analysis of the project & No issues found \\ \bottomrule
 \end{tabularx}
 \end{table}
@@ -35,7 +36,13 @@ The following rules were proven against the live database:
   \item a settlement above the outstanding balance, or with a repeated reference, is refused;
   \item chat reply to a message of another conversation is refused; delete and clear work for the right person;
   \item delivery 2\,km from the kitchen is accepted and 20\,km is refused when the radius is 5\,km;
-  \item an order to a kitchen outside its opening hours is refused with the hours in the message.
+  \item an order to a kitchen outside its opening hours is refused with the hours in the message;
+  \item a promo code works once per customer and a private code cannot be used by another person;
+  \item a scheduled time that is too soon, or outside the opening hours, is refused;
+  \item a dish with a daily limit refuses orders above the portions left;
+  \item the referral reward is created for the inviter only when the friend's first order is completed;
+  \item a chef cannot remove the verified mark, and a customer cannot change the referral code;
+  \item a review photo outside the customer's own folder is refused.
 \end{itemize}
 
 \section{Manual Test Cases}
@@ -64,7 +71,13 @@ T-14 & Report a chef; administrator resolves. & Status changes. & \\
 T-15 & Administrator records a settlement; repeat the reference. & Balance drops; duplicate refused. & \\
 T-16 & Close the app, send a message from another phone. & Push pop-up appears. & \\
 T-17 & ``Forgot password'' link. & App opens the new-password screen. & \\
-T-18 & Home shows the GPS city name. & Place name appears; tap refreshes. & \\ \bottomrule
+T-18 & Home shows the GPS city name. & Place name appears; tap refreshes. & \\
+T-19 & Schedule an order for tomorrow 1 PM. & Chef sees the scheduled banner. & \\
+T-20 & Order a limited dish until the portions run out. & Shows sold out. & \\
+T-21 & Apply a promo code and a reward code. & Discount shown and applied once. & \\
+T-22 & Register with a friend's invite code. & Welcome reward code arrives. & \\
+T-23 & Add a review photo; chef replies. & Photo and reply visible on the storefront. & \\
+T-24 & Chef prints the order slip. & Print dialog opens; can save as PDF. & \\ \bottomrule
 \end{longtable}
 
 \section{Evaluation}

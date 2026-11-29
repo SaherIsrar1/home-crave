@@ -23,6 +23,18 @@ void main() {
     expect(o.items.first.foodItemId, 'f1');
   });
 
+  test('a review reads its photo and the chef reply', () {
+    final r = Review.fromMap({'id': 'r1', 'order_id': 'o1', 'seller_id': 's1', 'rating': 5, 'created_at': '2026-11-30T08:00:00Z', 'photo_path': 'u/review/1.jpg', 'seller_reply': 'Thank you!'});
+    expect(r.photoPath, 'u/review/1.jpg');
+    expect(r.sellerReply, 'Thank you!');
+  });
+
+  test('a seller can be verified', () {
+    final s = SellerProfile.fromMap({'id': 's1', 'user_id': 'u1', 'business_name': 'Amna', 'verified': true});
+    expect(s.verified, isTrue);
+    expect(SellerProfile.fromMap({'id': 's2', 'user_id': 'u2', 'business_name': 'B'}).verified, isFalse);
+  });
+
   test('a promo code describes its discount', () {
     expect(PromoRow.fromMap({'code': 'WELCOME10', 'percent_off': 10, 'min_order': 0, 'active': true}).offText, '10% off');
     expect(PromoRow.fromMap({'code': 'RS100', 'amount_off': 100, 'min_order': 500, 'active': true}).offText, 'Rs. 100 off');

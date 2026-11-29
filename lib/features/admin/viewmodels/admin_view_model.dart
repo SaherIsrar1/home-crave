@@ -235,6 +235,8 @@ class AdminViewModel extends ChangeNotifier {
         reload: [() => loadSellers(silent: true)],
       );
 
+  Future<String?> setVerified(String sellerId, bool v) => _act(() => supabase.rpc('set_seller_verified', params: {'p_seller_id': sellerId, 'p_verified': v}), reload: [() => loadSellers(silent: true)]);
+
   Future<String?> setSuspension(String sellerId, bool suspend) =>
       _act(() => supabase.rpc('set_seller_suspension', params: {'p_seller_id': sellerId, 'p_suspend': suspend}), reload: [() => loadSellers(silent: true)]);
 

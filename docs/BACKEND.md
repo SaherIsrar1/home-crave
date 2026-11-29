@@ -76,6 +76,14 @@ The app saves each phone's token (`register_device_token`). Every new `notificat
 * **Order again**: from a finished order the cart is refilled with the items that are still available.
 * Admin: More > Promo codes. Seller: food form > Portions per day.
 
+## Update 2: trust, referral and reports (migration 10)
+* **Verified kitchen**: seller_profiles.verified, set only by the admin (set_seller_verified; a seller cannot change it). Admin > Sellers > seller > Verified switch. Customers see the green tick on cards and the storefront.
+* **Photo reviews and chef reply**: eviews.photo_path (stored in the customer's own folder, checked by submit_review), eply_to_review for the chef; the storefront lists the latest 10 visible reviews.
+* **Share**: food page and storefront have a Share button (Android share sheet, so WhatsApp etc.).
+* **Referral**: each customer has profiles.referral_code. A new customer who enters it gets a private promo code (FRIEND...); when that friend's first order is completed the inviter gets THANKS.... Reward amount and minimum order are in pp_settings.referral_reward / referral_min_order (default Rs. 100 off orders from Rs. 300). Private codes work only for their owner (promo_codes.owner_id). Customers see them in Profile > Invite friends and rewards.
+* **Earnings charts**: seller_sales_report(period, count) (days, weeks, months). Seller > Profile > Earnings charts.
+* **Order slip PDF**: seller order details > Print or save order slip (Android print dialog, can save as PDF).
+
 ## Final test list (do on the phone)
 Register customer + seller (two phones), approve the seller as admin, add menu + zone + opening hours, order, chat (reply, swipe, clear), push pop-up with the app closed, review, hide the review as admin, record a settlement, "Forgot password" link.
 

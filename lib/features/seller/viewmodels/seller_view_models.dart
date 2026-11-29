@@ -270,6 +270,16 @@ class SellerOrdersViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<String?> replyToReview(Review r, String text) async {
+    try {
+      await supabase.rpc('reply_to_review', params: {'p_review_id': r.id, 'p_reply': text.trim()});
+      await load(silent: true);
+      return null;
+    } catch (e) {
+      return friendlyError(e);
+    }
+  }
+
   Future<String?> setStatus(Order o, OrderStatus s, {String reason = ''}) async {
     try {
       await supabase.rpc('set_order_status', params: {'p_order_id': o.id, 'p_status': s.db, 'p_reason': reason});

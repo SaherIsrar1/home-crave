@@ -170,6 +170,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _password = TextEditingController();
+  final _referral = TextEditingController();
   late bool _seller = widget.startAsSeller;
 
   @override
@@ -178,12 +179,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _email.dispose();
     _phone.dispose();
     _password.dispose();
+    _referral.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
-    final result = await context.read<AuthViewModel>().register(_name.text, _phone.text, _email.text, _password.text, asSeller: _seller);
+    final result = await context.read<AuthViewModel>().register(_name.text, _phone.text, _email.text, _password.text, asSeller: _seller, referral: _referral.text);
     if (!mounted) return;
     if (!result.ok) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.message ?? 'Could not register')));
@@ -222,6 +224,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 14),
               AppTextField(label: 'Password', hint: 'At least 8 characters', icon: Icons.lock_outline, controller: _password, password: true, validator: passwordRule),
               const SizedBox(height: 14),
+              if (!_seller) ...[
+                AppTextField(label: 'Invite code (optional)', hint: 'From a friend, for a discount', icon: Icons.card_giftcard_outlined, controller: _referral, maxLength: 12),
+                const SizedBox(height: 14),
+              ],
               if (_seller)
                 const AppCard(
                   color: AppColors.greenTint,

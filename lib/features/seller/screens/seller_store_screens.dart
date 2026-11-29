@@ -650,6 +650,23 @@ class _SellerCommissionScreenState extends State<SellerCommissionScreen> {
 class SellerReviewsScreen extends StatelessWidget {
   const SellerReviewsScreen({super.key});
 
+  Future<void> _replyDialog(BuildContext context, SellerOrdersViewModel vm, Review r) async {
+    final c = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reply to review'),
+        content: AppTextField(hint: 'Thank the customer or answer their feedback', controller: c, maxLines: 3, maxLength: 500),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Send reply'))],
+      ),
+    );
+    final text = c.text;
+    c.dispose();
+    if (ok != true || !context.mounted) return;
+    final err = await vm.replyToReview(r, text);
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err ?? 'Reply sent')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SellerOrdersViewModel>();
@@ -673,6 +690,11 @@ class SellerReviewsScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(children: [for (var s = 1; s <= 5; s++) Icon(s <= r.rating ? Icons.star : Icons.star_border, size: 16, color: AppColors.warning)]),
                     if (r.text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(r.text, style: const TextStyle(height: 1.4))),
+                    if (r.photoPath != null) Padding(padding: const EdgeInsets.only(top: 8), child: FoodPhoto(path: r.photoPath, height: 150, radius: 12)),
+                    if (r.sellerReply != null && r.sellerReply!.isNotEmpty)
+                      Container(width: double.infinity, margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: AppColors.sand, borderRadius: BorderRadius.circular(10)), child: Text('Your reply: ${r.sellerReply}', style: const TextStyle(fontSize: 13, height: 1.4)))
+                    else
+                      Align(alignment: Alignment.centerRight, child: TextButton.icon(icon: const Icon(Icons.reply, size: 16), label: const Text('Reply'), onPressed: () => _replyDialog(context, vm, r))),
                   ]),
                 );
               },

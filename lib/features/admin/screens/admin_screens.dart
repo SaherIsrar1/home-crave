@@ -281,6 +281,15 @@ class _AdminSellerScreenState extends State<AdminSellerScreen> {
             if (p.coverPath != null) Expanded(child: FoodPhoto(path: p.coverPath, height: 100, radius: 14)),
           ]),
         ],
+        if (!reviewing && (p.status == ApprovalStatus.approved || p.status == ApprovalStatus.suspended)) ...[
+          const SizedBox(height: 12),
+          AppCard(child: Row(children: [
+            const Icon(Icons.verified, color: AppColors.herbGreen),
+            const SizedBox(width: 10),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Verified kitchen', style: TextStyle(fontWeight: FontWeight.w800)), Text('Show the green tick after you have seen the kitchen', style: TextStyle(color: AppColors.muted, fontSize: 11))])),
+            AppSwitch(value: p.verified, onChanged: (v) => _toastF(context, vm.setVerified(p.id, v), v ? 'Kitchen verified' : 'Verification removed')),
+          ])),
+        ],
         if (reviewing) ...[
           const SizedBox(height: 12),
           AppTextField(label: 'Review note (optional)', hint: 'Add a note for the seller', icon: Icons.edit_note, controller: _note, maxLength: 300),

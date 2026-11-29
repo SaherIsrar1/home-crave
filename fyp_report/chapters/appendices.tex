@@ -13,7 +13,9 @@
 05 & Chat: reply, delete own message, clear chat \\
 06 & Map coordinates, distance function and radius check \\
 07 & Opening hours, home banner, advisor fixes (search paths, indexes, category policies) \\
-08 & Table permissions for the \texttt{service\_role} used by the Edge Function \\ \bottomrule
+08 & Table permissions for the \texttt{service\_role} used by the Edge Function \\
+09 & Scheduled orders, daily portions and promo codes \\
+10 & Verified kitchens, photo reviews with replies, referral rewards and the sales report \\ \bottomrule
 \end{tabularx}
 \end{table}
 
@@ -35,13 +37,16 @@
 \texttt{record\_settlement} & Manual settlement. \\
 \texttt{admin\_stats}, \texttt{resolve\_report} & Dashboard numbers; complaints. \\
 \texttt{mark\_messages\_read}, \texttt{clear\_chat} & Chat ticks and clearing. \\
-\texttt{register\_device\_token} & Save the phone for push. \\ \bottomrule
+\texttt{register\_device\_token} & Save the phone for push. \\
+\texttt{check\_promo}, \texttt{food\_availability} & Preview a promo code; portions left today. \\
+\texttt{set\_seller\_verified}, \texttt{reply\_to\_review} & Verified mark; chef reply. \\
+\texttt{my\_rewards}, \texttt{seller\_sales\_report} & Reward codes; earnings report. \\ \bottomrule
 \end{tabularx}
 \end{table}
 
 \chapter{Setup Guide}
 \begin{enumerate}
-  \item Create a Supabase project and run the migrations 01 to 08 in order.
+  \item Create a Supabase project and run the migrations 01 to 10 in order.
   \item Deploy the Edge Function \texttt{send-push} and add the secret \texttt{FCM\_SERVICE\_ACCOUNT}.
   \item Put the project address and publishable key in \texttt{supabase\_config.dart}.
   \item Add the redirect \texttt{homecrave://reset-password} in Supabase Authentication settings.

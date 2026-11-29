@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/supabase_client.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/formatters.dart' show toNum;
+import '../../../core/utils/media.dart';
 import '../../common/models/models.dart';
 import '../../seller/viewmodels/seller_view_models.dart' show orderSelect;
 
@@ -79,6 +80,12 @@ class CatalogViewModel extends ChangeNotifier {
     }
     loading = false;
     notifyListeners();
+  }
+
+  /// Latest visible reviews of a chef (shown on the storefront).
+  Future<List<Review>> reviewsFor(String sellerId) async {
+    final r = await supabase.from('reviews').select().eq('seller_id', sellerId).eq('moderation_status', 'visible').order('created_at', ascending: false).limit(10);
+    return r.map(Review.fromMap).toList();
   }
 
   SellerProfile? sellerById(String id) {
@@ -368,9 +375,10 @@ class CustomerOrdersViewModel extends ChangeNotifier {
     }
   }
 
-  Future<String?> review(Order o, int rating, String text) async {
+  Future<String?> review(Order o, int rating, String text, {PickedMedia? photo}) async {
     try {
-      await supabase.rpc('submit_review', params: {'p_order_id': o.id, 'p_rating': rating, 'p_text': text.trim()});
+      final photoPath = photo == null ? null : await uploadMedia(photo, 'review');
+      await supabase.rpc('submit_review', params: {'p_order_id': o.id, 'p_rating': rating, 'p_text': text.trim(), 'p_photo': photoPath});
       reviewed.add(o.id);
       notifyListeners();
       return null;

@@ -55,12 +55,12 @@ is held on a status screen and moves forward by itself when the administrator ap
 
 \section{Database Design}
 \subsection{Entities}
-{\raggedright\sloppy Twenty tables are used: \texttt{profiles}, \texttt{app\_settings}, \texttt{seller\_profiles},
+{\raggedright\sloppy Twenty-two tables are used: \texttt{profiles}, \texttt{app\_settings}, \texttt{seller\_profiles},
 \texttt{seller\_applications}, \texttt{categories}, \texttt{food\_items}, \texttt{seller\_delivery\_zones},
 \texttt{customer\_addresses}, \texttt{favourites}, \texttt{orders}, \texttt{order\_items},
 \texttt{order\_status\_history}, \texttt{conversations}, \texttt{messages}, \texttt{reviews},
 \texttt{commission\_ledger}, \texttt{commission\_settlements}, \texttt{reports}, \texttt{notifications} and
-\texttt{device\_tokens}. A further table, \texttt{chat\_clears}, records when a person cleared a chat.\par}
+\texttt{device\_tokens}. Two further tables are \texttt{chat\_clears}, which records when a person cleared a chat, and \texttt{promo\_codes}, which holds public and private (owner-only) discount codes.\par}
 
 \begin{figure}[H]
 \centering

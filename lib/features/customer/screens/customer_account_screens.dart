@@ -107,6 +107,8 @@ class ProfileScreen extends StatelessWidget {
               const Divider(),
               row(Icons.receipt_long_outlined, 'Order history', () => context.go('/orders')),
               const Divider(),
+              row(Icons.card_giftcard_outlined, 'Invite friends and rewards', () => context.push('/rewards')),
+              const Divider(),
               row(Icons.notifications_none, 'Notifications', () => context.push('/notifications')),
               const Divider(),
               row(Icons.headset_mic_outlined, 'Customer support', () => _support(context, cat)),

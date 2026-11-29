@@ -11,13 +11,13 @@ Firebase project for push messages and Figma for design.
 \begin{tabular}{@{}l r@{}}
 \toprule
 \textbf{Item} & \textbf{Amount} \\ \midrule
-Dart files in \texttt{lib} & 43 \\
-Lines of Dart code & about 8\,300 \\
-Screens & 47 \\
-Database tables & 20 plus 1 helper table \\
-Database migrations & 8 \\
+Dart files in \texttt{lib} & 46 \\
+Lines of Dart code & about 9\,000 \\
+Screens & 52 \\
+Database tables & 22 \\
+Database migrations & 10 \\
 Edge Functions & 1 (\texttt{send-push}) \\
-Automated tests & 15 \\ \bottomrule
+Automated tests & 20 \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -87,6 +87,16 @@ pushed (so it is sent once), reads the recipient's device tokens, signs in to Go
 secret and sends one message per phone; invalid tokens are deleted. In the foreground the app shows its own
 pop-up through a local notification channel. The Edge Function runs as the \texttt{service\_role}, which needs table
 permissions; a missing grant made every call end silently as ``skipped'' during development and was fixed by migration 08.
+
+\section{Later Additions}
+\begin{itemize}
+  \item \textbf{Scheduled orders and daily portions:} \texttt{create\_order} accepts a requested time, checks it against the opening hours and counts the portions already ordered for that day, so a limited dish cannot be oversold.
+  \item \textbf{Promo codes:} the discount is computed on the server by \texttt{promo\_discount}; the commission is charged on the discounted food price.
+  \item \textbf{Referral:} the sign-up trigger links a new customer to the inviter and creates a private reward code; the reward for the inviter is created inside \texttt{set\_order\_status} when the friend's first order is completed.
+  \item \textbf{Verified kitchens, photo reviews and replies:} a protected column set only by the administrator; review photos are stored in the customer's own folder and the function checks the path.
+  \item \textbf{Earnings charts:} \texttt{seller\_sales\_report} groups completed orders by day, week or month in Pakistan time and the screen draws the bars.
+  \item \textbf{Order slip:} the \texttt{pdf} and \texttt{printing} packages produce an A5 slip that can be printed or saved as PDF.
+\end{itemize}
 
 \section{Challenges and Solutions}
 \begin{table}[H]

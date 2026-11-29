@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -179,6 +180,7 @@ class SellerRowCard extends StatelessWidget {
             Text(seller.categories.isEmpty ? seller.neighbourhood : seller.categories.take(2).join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
             const SizedBox(height: 4),
             Wrap(spacing: 6, children: [
+              if (seller.verified) const StatusBadge('Verified', Tone.green),
               if (seller.ratingCount > 0) StatusBadge('${seller.rating.toStringAsFixed(1)} (${seller.ratingCount})', Tone.warn),
               StatusBadge(seller.openNow ? 'Open' : 'Closed', seller.openNow ? Tone.green : Tone.gray),
               if (seller.deliveryEnabled) const StatusBadge('Delivery', Tone.terra),
@@ -424,7 +426,10 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
           backgroundColor: AppColors.cream,
           surfaceTintColor: Colors.transparent,
           leading: Padding(padding: const EdgeInsets.all(8), child: RoundIconButton(icon: Icons.arrow_back, onTap: () => context.pop())),
-          actions: [Padding(padding: const EdgeInsets.all(8), child: RoundIconButton(icon: fav ? Icons.favorite : Icons.favorite_border, color: AppColors.terracotta, onTap: () => cat.toggleFav('seller', s.id)))],
+          actions: [
+            Padding(padding: const EdgeInsets.fromLTRB(8, 8, 0, 8), child: RoundIconButton(icon: Icons.share_outlined, onTap: () => SharePlus.instance.share(ShareParams(text: 'Order homemade food from ${s.businessName} on HomeCrave (Pir Mahal)! ${s.neighbourhood.isEmpty ? '' : 'Kitchen in ${s.neighbourhood}. '}Open the HomeCrave app and search for "${s.businessName}".')))),
+            Padding(padding: const EdgeInsets.all(8), child: RoundIconButton(icon: fav ? Icons.favorite : Icons.favorite_border, color: AppColors.terracotta, onTap: () => cat.toggleFav('seller', s.id))),
+          ],
           flexibleSpace: FlexibleSpaceBar(background: FoodPhoto(path: s.coverPath ?? s.profilePath, height: 240, radius: 0, emoji: 'ðŸ½ï¸')),
         ),
         SliverToBoxAdapter(
@@ -438,7 +443,7 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
                   Row(children: [
                     FoodPhoto(path: s.profilePath, width: 56, height: 56, radius: 28, emoji: 'ðŸ³'),
                     const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Flexible(child: Text(s.businessName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), const SizedBox(width: 4), const Icon(Icons.verified_user, size: 16, color: AppColors.herbGreen)]), if (s.description.isNotEmpty) Text(s.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12))])),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Flexible(child: Text(s.businessName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), if (s.verified) ...[const SizedBox(width: 4), const Icon(Icons.verified, size: 18, color: AppColors.herbGreen)]]), if (s.verified) const Text('Verified kitchen', style: TextStyle(color: AppColors.herbGreen, fontSize: 11, fontWeight: FontWeight.w800)), if (s.description.isNotEmpty) Text(s.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12))])),
                   ]),
                   const SizedBox(height: 10),
                   Row(children: [
@@ -477,6 +482,7 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
               const SizedBox(height: 12),
               if (shown.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: Text('No food available right now.', style: TextStyle(color: AppColors.muted)))),
               for (final f in shown) Padding(padding: const EdgeInsets.only(bottom: 10), child: FoodRowCard(food: f, showSeller: false)),
+              if (s.ratingCount > 0) _ReviewsSection(sellerId: s.id),
               Center(child: TextButton(onPressed: () => showReportDialog(context, targetType: 'seller', targetId: s.id, reasons: const ['Food quality', 'Fake or misleading listing', 'Rude behaviour', 'Other']), child: const Text('Report this chef', style: TextStyle(color: AppColors.muted)))),
               const SizedBox(height: 8),
             ]),
@@ -484,6 +490,47 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
         ),
       ]),
       bottomNavigationBar: const _CartBar(),
+    );
+  }
+}
+
+/// Latest reviews of a chef, with the food photo and the chef's reply.
+class _ReviewsSection extends StatelessWidget {
+  final String sellerId;
+  const _ReviewsSection({required this.sellerId});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Review>>(
+      future: context.read<CatalogViewModel>().reviewsFor(sellerId),
+      builder: (context, snap) {
+        final list = snap.data ?? const <Review>[];
+        if (list.isEmpty) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SizedBox(height: 8),
+          const Text('Customer reviews', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          const SizedBox(height: 8),
+          for (final r in list)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: AppCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [for (var i = 1; i <= 5; i++) Icon(i <= r.rating ? Icons.star : Icons.star_border, size: 15, color: AppColors.warning), const Spacer(), Text(shortDate(r.at), style: const TextStyle(color: AppColors.muted, fontSize: 11))]),
+                  if (r.text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(r.text, style: const TextStyle(height: 1.4))),
+                  if (r.photoPath != null) Padding(padding: const EdgeInsets.only(top: 8), child: FoodPhoto(path: r.photoPath, height: 150, radius: 12)),
+                  if (r.sellerReply != null && r.sellerReply!.isNotEmpty)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(color: AppColors.sand, borderRadius: BorderRadius.circular(10)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Reply from the chef', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11, color: AppColors.muted)), const SizedBox(height: 2), Text(r.sellerReply!, style: const TextStyle(fontSize: 13, height: 1.4))]),
+                    ),
+                ]),
+              ),
+            ),
+        ]);
+      },
     );
   }
 }
@@ -524,7 +571,7 @@ class _FoodScreenState extends State<FoodScreen> {
       body: Column(children: [
         Stack(children: [
           FoodPhoto(path: f.imagePath, height: 300, radius: 0, emoji: 'ðŸ›'),
-          SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [RoundIconButton(icon: Icons.arrow_back, onTap: () => context.pop()), const Spacer(), RoundIconButton(icon: fav ? Icons.favorite : Icons.favorite_border, color: AppColors.terracotta, onTap: () => cat.toggleFav('food', f.id))]))),
+          SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [RoundIconButton(icon: Icons.arrow_back, onTap: () => context.pop()), const Spacer(), RoundIconButton(icon: Icons.share_outlined, onTap: () => SharePlus.instance.share(ShareParams(text: 'Try ${f.name} (${rs(f.price)}) from ${f.seller?.businessName ?? 'a home chef'} on HomeCrave, Pir Mahal!'))), const SizedBox(width: 8), RoundIconButton(icon: fav ? Icons.favorite : Icons.favorite_border, color: AppColors.terracotta, onTap: () => cat.toggleFav('food', f.id))]))),
         ]),
         Expanded(
           child: Container(

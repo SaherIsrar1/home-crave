@@ -77,6 +77,7 @@ class SellerProfile {
   final int ratingCount;
   final double? lat;
   final double? lng;
+  final bool verified;
 
   const SellerProfile({
     required this.id,
@@ -99,6 +100,7 @@ class SellerProfile {
     required this.ratingCount,
     this.lat,
     this.lng,
+    this.verified = false,
   });
 
   factory SellerProfile.fromMap(Map<String, dynamic> m) => SellerProfile(
@@ -122,6 +124,7 @@ class SellerProfile {
         ratingCount: toNum(m['rating_count']).toInt(),
         lat: (m['lat'] as num?)?.toDouble(),
         lng: (m['lng'] as num?)?.toDouble(),
+        verified: (m['verified'] as bool?) ?? false,
       );
 
   bool get hasLocation => lat != null && lng != null;
@@ -446,7 +449,9 @@ class Review {
   final DateTime at;
   final String customerName;
   final String sellerName;
-  const Review({required this.id, required this.orderId, required this.sellerId, required this.rating, required this.text, required this.status, required this.at, this.customerName = '', this.sellerName = ''});
+  final String? photoPath;
+  final String? sellerReply;
+  const Review({required this.id, required this.orderId, required this.sellerId, required this.rating, required this.text, required this.status, required this.at, this.customerName = '', this.sellerName = '', this.photoPath, this.sellerReply});
   factory Review.fromMap(Map<String, dynamic> m) => Review(
         id: m['id'] as String,
         orderId: m['order_id'] as String,
@@ -457,6 +462,8 @@ class Review {
         at: toDate(m['created_at']),
         customerName: ((m['orders'] as Map?)?['customer_name'] as String?) ?? '',
         sellerName: ((m['seller_profiles'] as Map?)?['business_name'] as String?) ?? '',
+        photoPath: m['photo_path'] as String?,
+        sellerReply: m['seller_reply'] as String?,
       );
 }
 
