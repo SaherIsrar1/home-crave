@@ -151,6 +151,7 @@ class _FoodEditScreenState extends State<FoodEditScreen> {
   final _name = TextEditingController();
   final _desc = TextEditingController();
   final _price = TextEditingController();
+  final _limit = TextEditingController();
   String? _categoryId;
   bool _available = true;
   PickedMedia? _image;
@@ -172,6 +173,7 @@ class _FoodEditScreenState extends State<FoodEditScreen> {
         _name.text = f.name;
         _desc.text = f.description;
         _price.text = f.price.toString();
+        _limit.text = f.dailyLimit?.toString() ?? '';
         _categoryId = f.categoryId;
         _available = f.available;
       }
@@ -183,6 +185,7 @@ class _FoodEditScreenState extends State<FoodEditScreen> {
     _name.dispose();
     _desc.dispose();
     _price.dispose();
+    _limit.dispose();
     super.dispose();
   }
 
@@ -201,6 +204,7 @@ class _FoodEditScreenState extends State<FoodEditScreen> {
           oldImage: _existing?.imagePath,
           oldVideo: _existing?.videoPath,
           removeVideo: _removeVideo,
+          dailyLimit: int.tryParse(_limit.text.trim()),
         );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -265,6 +269,21 @@ class _FoodEditScreenState extends State<FoodEditScreen> {
                 return (n == null || n < 0 || n > 1000000) ? 'Enter a valid price' : null;
               },
             ),
+            const SizedBox(height: 14),
+            AppTextField(
+              label: 'Portions per day (optional)',
+              hint: 'e.g. 10  -  leave empty for no limit',
+              icon: Icons.restaurant_outlined,
+              controller: _limit,
+              keyboardType: TextInputType.number,
+              validator: (v) {
+                final t = (v ?? '').trim();
+                if (t.isEmpty) return null;
+                final n = int.tryParse(t);
+                return (n == null || n < 1 || n > 500) ? 'Enter a number from 1 to 500' : null;
+              },
+            ),
+            const Padding(padding: EdgeInsets.only(top: 4), child: Text('When this many portions are ordered in a day, the food shows as sold out until tomorrow.', style: TextStyle(color: AppColors.muted, fontSize: 11))),
             const SizedBox(height: 14),
             AppCard(
               child: Row(children: [

@@ -157,6 +157,7 @@ GoRouter createRouter(AuthViewModel auth) {
       GoRoute(path: '/admin/categories', builder: (_, _) => const AdminCategoriesScreen()),
       GoRoute(path: '/admin/reports', builder: (_, _) => const AdminReportsScreen()),
       GoRoute(path: '/admin/reviews', builder: (_, _) => const AdminReviewsScreen()),
+      GoRoute(path: '/admin/promos', builder: (_, _) => const AdminPromosScreen()),
       GoRoute(path: '/admin/settings', builder: (_, _) => const AdminSettingsScreen()),
       GoRoute(path: '/admin/settle/:id', builder: (_, s) => RecordSettlementScreen(sellerId: s.pathParameters['id']!)),
     ],

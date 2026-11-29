@@ -1,4 +1,4 @@
-﻿import 'package:go_router/go_router.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
@@ -22,6 +22,15 @@ import '../viewmodels/customer_view_models.dart';
 Future<void> addToCart(BuildContext context, FoodItem f, {int qty = 1}) async {
   final cart = context.read<CartViewModel>();
   final messenger = ScaffoldMessenger.of(context);
+  final left = context.read<CatalogViewModel>().leftOf(f);
+  if (left != null && left <= 0) {
+    messenger.showSnackBar(SnackBar(content: Text('${f.name} is sold out for today')));
+    return;
+  }
+  if (left != null && qty + cart.quantityOf(f.id) > left) {
+    messenger.showSnackBar(SnackBar(content: Text('Only $left portion(s) of ${f.name} left today')));
+    return;
+  }
   if (cart.add(f, qty: qty)) {
     messenger.showSnackBar(SnackBar(content: Text('${f.name} added to cart'), duration: const Duration(seconds: 1)));
     return;
@@ -96,6 +105,8 @@ class FoodGridCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(children: [
             Expanded(child: Text(rs(food.price), style: const TextStyle(color: AppColors.terracotta, fontWeight: FontWeight.w800, fontSize: 14))),
+            _LeftTag(food: food),
+            const SizedBox(width: 6),
             GestureDetector(
               onTap: () => addToCart(context, food),
               child: Container(width: 28, height: 28, decoration: const BoxDecoration(color: AppColors.terracotta, shape: BoxShape.circle), child: const Icon(Icons.add, size: 16, color: Colors.white)),
@@ -104,6 +115,19 @@ class FoodGridCard extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// "Sold out" or "N left" for foods that have a daily portion limit.
+class _LeftTag extends StatelessWidget {
+  final FoodItem food;
+  const _LeftTag({required this.food});
+
+  @override
+  Widget build(BuildContext context) {
+    final left = context.watch<CatalogViewModel>().leftOf(food);
+    if (left == null) return const SizedBox.shrink();
+    return Text(left == 0 ? 'Sold out' : '$left left', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: left == 0 ? AppColors.error : AppColors.warning));
   }
 }
 
@@ -126,7 +150,7 @@ class FoodRowCard extends StatelessWidget {
             if (showSeller) Text(food.seller?.businessName ?? '', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
             if ((food.seller?.ratingCount ?? 0) > 0) Row(children: [const Icon(Icons.star, size: 13, color: AppColors.warning), const SizedBox(width: 3), Text(food.seller!.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800))]),
             const SizedBox(height: 2),
-            Text(rs(food.price), style: const TextStyle(color: AppColors.terracotta, fontWeight: FontWeight.w800, fontSize: 15)),
+            Row(children: [Text(rs(food.price), style: const TextStyle(color: AppColors.terracotta, fontWeight: FontWeight.w800, fontSize: 15)), const SizedBox(width: 8), _LeftTag(food: food)]),
           ]),
         ),
         GestureDetector(
@@ -493,6 +517,9 @@ class _FoodScreenState extends State<FoodScreen> {
     if (f == null) return Scaffold(appBar: const AppTopBar('Food'), body: const EmptyState(icon: Icons.restaurant_menu, title: 'Not available', message: 'This food is no longer available.'));
     final s = f.seller;
     final fav = cat.isFav('food', f.id);
+    final left = cat.leftOf(f);
+    final soldOut = left != null && left <= 0;
+    final maxQty = left == null ? 20 : left.clamp(0, 20);
     return Scaffold(
       body: Column(children: [
         Stack(children: [
@@ -504,7 +531,7 @@ class _FoodScreenState extends State<FoodScreen> {
             transform: Matrix4.translationValues(0, -24, 0),
             decoration: const BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-              Row(children: [Expanded(child: Text(f.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800))), const StatusBadge('Available', Tone.green)]),
+              Row(children: [Expanded(child: Text(f.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800))), StatusBadge(soldOut ? 'Sold out today' : (left != null ? 'Only $left left today' : 'Available'), soldOut ? Tone.gray : (left != null ? Tone.warn : Tone.green))]),
               const SizedBox(height: 6),
               if ((s?.ratingCount ?? 0) > 0) Row(children: [const Icon(Icons.star, size: 16, color: AppColors.warning), const SizedBox(width: 4), Text(s!.rating.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w800)), Text('  (${s.ratingCount})', style: const TextStyle(color: AppColors.muted))]),
               const SizedBox(height: 8),
@@ -536,11 +563,11 @@ class _FoodScreenState extends State<FoodScreen> {
             child: Row(children: [
               IconButton(onPressed: _qty > 1 ? () => setState(() => _qty--) : null, icon: const Icon(Icons.remove, size: 20)),
               Text('$_qty', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              IconButton(onPressed: _qty < 20 ? () => setState(() => _qty++) : null, icon: const Icon(Icons.add, size: 20, color: AppColors.terracotta)),
+              IconButton(onPressed: _qty < maxQty ? () => setState(() => _qty++) : null, icon: const Icon(Icons.add, size: 20, color: AppColors.terracotta)),
             ]),
           ),
           const SizedBox(width: 12),
-          Expanded(child: AppButton(label: 'Add to cart  -  ${rs(f.price * _qty)}', onPressed: () => addToCart(context, f, qty: _qty))),
+          Expanded(child: AppButton(label: soldOut ? 'Sold out for today' : 'Add to cart  -  ${rs(f.price * _qty)}', onPressed: soldOut ? null : () => addToCart(context, f, qty: _qty))),
         ]),
       ),
     );

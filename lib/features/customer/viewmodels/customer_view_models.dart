@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/config/supabase_client.dart';
 import '../../../core/utils/error_text.dart';
+import '../../../core/utils/formatters.dart' show toNum;
 import '../../common/models/models.dart';
 import '../../seller/viewmodels/seller_view_models.dart' show orderSelect;
 
@@ -14,6 +15,7 @@ class CatalogViewModel extends ChangeNotifier {
   final Set<String> favFood = {};
   final Set<String> favSeller = {};
   final Map<String, List<DeliveryZone>> _zones = {};
+  final Map<String, int> _left = {};
   String supportPhone = '';
   String supportEmail = '';
   bool promoActive = true;
@@ -50,6 +52,12 @@ class CatalogViewModel extends ChangeNotifier {
       final f = await supabase.from('food_items').select('*, seller_profiles(*)').eq('is_available', true).order('created_at', ascending: false).limit(300);
       final fav = await supabase.from('favourites').select();
       final st = await supabase.from('app_settings').select().eq('id', 1).maybeSingle();
+      try {
+        final av = await supabase.rpc('food_availability');
+        _left
+          ..clear()
+          ..addEntries((av as List).map((r) => MapEntry(r['food_item_id'] as String, (r['remaining'] as num).toInt())));
+      } catch (_) {}
       supportPhone = (st?['support_phone'] as String?) ?? '';
       supportEmail = (st?['support_email'] as String?) ?? '';
       promoActive = (st?['promo_active'] as bool?) ?? true;
@@ -79,6 +87,10 @@ class CatalogViewModel extends ChangeNotifier {
     }
     return null;
   }
+
+  /// Portions left today for a limited item, or null when the chef set no limit.
+  int? leftOf(FoodItem f) => f.dailyLimit == null ? null : (_left[f.id] ?? f.dailyLimit);
+  bool soldOut(FoodItem f) => leftOf(f) == 0;
 
   FoodItem? foodById(String id) {
     for (final f in foods) {
@@ -186,6 +198,18 @@ class CartViewModel extends ChangeNotifier {
     }
     notifyListeners();
     return true;
+  }
+
+  /// Fills the cart again from an old order. Returns how many different items could be added.
+  int reorder(Order o, CatalogViewModel cat) {
+    clear();
+    var added = 0;
+    for (final i in o.items) {
+      final f = i.foodItemId == null ? null : cat.foodById(i.foodItemId!);
+      if (f == null || cat.soldOut(f)) continue;
+      if (add(f, qty: i.quantity.clamp(1, 50))) added++;
+    }
+    return added;
   }
 
   void clearAndAdd(FoodItem f, {int qty = 1}) {
@@ -303,6 +327,8 @@ class CustomerOrdersViewModel extends ChangeNotifier {
     CustomerAddress? address,
     String? zoneId,
     String notes = '',
+    DateTime? scheduledFor,
+    String? promo,
   }) async {
     try {
       final res = await supabase.rpc('create_order', params: {
@@ -312,11 +338,23 @@ class CustomerOrdersViewModel extends ChangeNotifier {
         'p_address': delivery ? address?.toSnapshot() : null,
         'p_zone_id': delivery ? zoneId : null,
         'p_notes': notes.trim(),
+        'p_scheduled': scheduledFor?.toUtc().toIso8601String(),
+        'p_promo': (promo ?? '').trim().isEmpty ? null : promo!.trim(),
       });
       await load(silent: true);
       return PlaceResult(orderId: (res as Map)['id'] as String, number: (res['order_no'] as num).toInt());
     } catch (e) {
       return PlaceResult(error: friendlyError(e));
+    }
+  }
+
+  /// Asks the server how much a promo code takes off. Returns (discount, null) or (null, message).
+  Future<(num?, String?)> checkPromo(String code, num subtotal) async {
+    try {
+      final r = await supabase.rpc('check_promo', params: {'p_code': code.trim(), 'p_subtotal': subtotal});
+      return (toNum(r), null);
+    } catch (e) {
+      return (null, friendlyError(e));
     }
   }
 

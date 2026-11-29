@@ -95,6 +95,24 @@ class _Step extends StatelessWidget {
   }
 }
 
+/// Shown when the customer asked for the food at a later time.
+class ScheduleBanner extends StatelessWidget {
+  final Order order;
+  const ScheduleBanner({super.key, required this.order});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = order.scheduledFor;
+    if (t == null) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(color: AppColors.warningTint, borderRadius: BorderRadius.circular(10)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.schedule, size: 15, color: AppColors.warning), const SizedBox(width: 6), Flexible(child: Text('Scheduled for ${dayAndTime(t)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)))]),
+    );
+  }
+}
+
 /// Items, subtotal, delivery fee and total.
 class OrderTotals extends StatelessWidget {
   final Order order;
@@ -113,6 +131,7 @@ class OrderTotals extends StatelessWidget {
           for (final i in order.items) InfoLine('${i.quantity} x ${i.name}', rs(i.lineTotal)),
           const Divider(height: 18),
           InfoLine('Food subtotal', rs(order.subtotal)),
+          if (order.discount > 0) InfoLine('Promo ${order.promoCode ?? ''}', '- ${rs(order.discount)}'),
           InfoLine(order.isDelivery ? 'Delivery fee${order.zoneName.isEmpty ? '' : ' (${order.zoneName})'}' : 'Pickup', order.isDelivery ? rs(order.deliveryFee) : 'Free'),
           const Divider(height: 18),
           InfoLine(order.paymentStatus == 'paid' ? 'Paid in cash' : 'Total to pay (cash)', rs(order.total), big: true),
@@ -123,7 +142,7 @@ class OrderTotals extends StatelessWidget {
               borderColor: AppColors.greenTint,
               child: Column(children: [
                 InfoLine('Commission (${order.commissionRate}% of food)', rs(order.commission)),
-                InfoLine('Your food proceeds', rs(order.subtotal - order.commission)),
+                InfoLine('Your food proceeds', rs(order.subtotal - order.discount - order.commission)),
               ]),
             ),
           ],

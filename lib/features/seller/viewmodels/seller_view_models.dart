@@ -75,6 +75,7 @@ class SellerStoreViewModel extends ChangeNotifier {
     String? oldImage,
     String? oldVideo,
     bool removeVideo = false,
+    int? dailyLimit,
   }) async {
     final sid = _sellerId;
     if (sid == null) return 'No seller account';
@@ -90,6 +91,7 @@ class SellerStoreViewModel extends ChangeNotifier {
         'is_available': available,
         'image_path': imagePath,
         'video_path': videoPath,
+        'daily_limit': dailyLimit,
       };
       if (id == null) {
         await supabase.from('food_items').insert(data);

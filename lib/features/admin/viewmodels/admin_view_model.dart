@@ -53,6 +53,25 @@ class AppSettingsRow {
       );
 }
 
+class PromoRow {
+  final String code;
+  final int? percent;
+  final num? amount;
+  final num minOrder;
+  final int? maxUses;
+  final bool active;
+  const PromoRow({required this.code, this.percent, this.amount, required this.minOrder, this.maxUses, required this.active});
+  factory PromoRow.fromMap(Map<String, dynamic> m) => PromoRow(
+        code: m['code'] as String,
+        percent: (m['percent_off'] as num?)?.toInt(),
+        amount: m['amount_off'] as num?,
+        minOrder: (m['min_order'] as num?) ?? 0,
+        maxUses: (m['max_uses'] as num?)?.toInt(),
+        active: (m['active'] as bool?) ?? true,
+      );
+  String get offText => percent != null ? '$percent% off' : 'Rs. ${amount?.toStringAsFixed(0)} off';
+}
+
 /// Everything the admin console needs. Each screen asks for what it shows.
 class AdminViewModel extends ChangeNotifier {
   String? _userId;
@@ -66,6 +85,7 @@ class AdminViewModel extends ChangeNotifier {
   List<CommissionBalance> balances = [];
   List<ReportRow> reports = [];
   List<Review> reviews = [];
+  List<PromoRow> promos = [];
   AppSettingsRow? settings;
   bool loading = false;
   String? error;
@@ -166,6 +186,12 @@ class AdminViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> loadPromos() async {
+    final rows = await _guard(() => supabase.from('promo_codes').select().order('created_at', ascending: false));
+    if (rows != null) promos = rows.map(PromoRow.fromMap).toList();
+    notifyListeners();
+  }
+
   Future<void> loadBalances() async {
     loading = true;
     notifyListeners();
@@ -235,6 +261,15 @@ class AdminViewModel extends ChangeNotifier {
       await supabase.from('categories').update({'display_order': a.order}).eq('id', b.id);
     }, reload: [loadCategories]);
   }
+
+  Future<String?> addPromo({required String code, int? percent, num? amount, required num minOrder, int? maxUses}) => _act(
+        () => supabase.from('promo_codes').insert({'code': code.trim().toUpperCase(), 'percent_off': percent, 'amount_off': amount, 'min_order': minOrder, 'max_uses': maxUses}),
+        reload: [loadPromos],
+      );
+
+  Future<String?> setPromoActive(PromoRow p, bool v) => _act(() => supabase.from('promo_codes').update({'active': v}).eq('code', p.code), reload: [loadPromos]);
+
+  Future<String?> deletePromo(PromoRow p) => _act(() => supabase.from('promo_codes').delete().eq('code', p.code), reload: [loadPromos]);
 
   Future<String?> recordSettlement(String sellerId, num amount, DateTime date, String note) => _act(
         () => supabase.rpc('record_settlement', params: {'p_seller_id': sellerId, 'p_amount': amount, 'p_date': date.toIso8601String().substring(0, 10), 'p_note': note}),

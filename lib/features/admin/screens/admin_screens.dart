@@ -767,6 +767,7 @@ class AdminMoreScreen extends StatelessWidget {
             row(Icons.flag_outlined, 'Reports and complaints', '/admin/reports'),
             const Divider(),
             row(Icons.star_outline, 'Customer reviews', '/admin/reviews'),
+            row(Icons.local_offer_outlined, 'Promo codes', '/admin/promos'),
             const Divider(),
             row(Icons.notifications_none, 'Notifications', '/notifications'),
             const Divider(),
@@ -939,6 +940,101 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
           }, emptyTitle: 'No reviews yet', emptyText: 'Customer reviews appear here so you can hide inappropriate ones.', icon: Icons.star_outline),
         ),
       ]),
+    );
+  }
+}
+
+// ------------------------------------------------------------------ promo codes
+
+class AdminPromosScreen extends StatefulWidget {
+  const AdminPromosScreen({super.key});
+
+  @override
+  State<AdminPromosScreen> createState() => _AdminPromosScreenState();
+}
+
+class _AdminPromosScreenState extends State<AdminPromosScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => context.read<AdminViewModel>().loadPromos());
+  }
+
+  Future<void> _add() async {
+    final code = TextEditingController();
+    final value = TextEditingController();
+    final min = TextEditingController();
+    final uses = TextEditingController();
+    var percent = true;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => AlertDialog(
+          title: const Text('New promo code'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              AppTextField(label: 'Code', hint: 'e.g. WELCOME50', controller: code, maxLength: 20),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: AppChip('Percent off', selected: percent, onTap: () => set(() => percent = true))),
+                const SizedBox(width: 8),
+                Expanded(child: AppChip('Rs. off', selected: !percent, onTap: () => set(() => percent = false))),
+              ]),
+              const SizedBox(height: 8),
+              AppTextField(label: percent ? 'Percent (1-100)' : 'Amount (Rs.)', hint: percent ? '10' : '100', controller: value, keyboardType: TextInputType.number),
+              const SizedBox(height: 8),
+              AppTextField(label: 'Minimum order (Rs.)', hint: '0', controller: min, keyboardType: TextInputType.number),
+              const SizedBox(height: 8),
+              AppTextField(label: 'Max total uses (optional)', hint: 'empty = unlimited', controller: uses, keyboardType: TextInputType.number),
+            ]),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Create'))],
+        ),
+      ),
+    );
+    final (c, val, mn, us, pct) = (code.text.trim(), num.tryParse(value.text.trim()), num.tryParse(min.text.trim()) ?? 0, int.tryParse(uses.text.trim()), percent);
+    code.dispose();
+    value.dispose();
+    min.dispose();
+    uses.dispose();
+    if (ok != true || !mounted) return;
+    if (c.length < 3) return _toast(context, 'The code needs at least 3 letters or numbers.', '');
+    if (val == null || val <= 0 || (pct && val > 100)) return _toast(context, 'Enter a valid discount.', '');
+    _toastF(context, context.read<AdminViewModel>().addPromo(code: c, percent: pct ? val.toInt() : null, amount: pct ? null : val, minOrder: mn, maxUses: us), 'Promo code created');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<AdminViewModel>();
+    return Scaffold(
+      appBar: const AppTopBar('Promo codes'),
+      body: RefreshIndicator(
+        color: AppColors.terracotta,
+        onRefresh: vm.loadPromos,
+        child: vm.promos.isEmpty
+            ? ListView(children: [SizedBox(height: 360, child: EmptyState(icon: Icons.local_offer_outlined, title: vm.error == null ? 'No promo codes yet' : 'Could not load', message: vm.error ?? 'Create a code like WELCOME50 to give customers a discount.'))])
+            : ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+                const AppCard(color: AppColors.sand, borderColor: AppColors.sand, padding: EdgeInsets.all(10), child: Text('A code works once per customer. The discount comes off the food price and the chef pays commission on the lower amount.', style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4))),
+                const SizedBox(height: 10),
+                for (final p in vm.promos)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: AppCard(
+                      child: Row(children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(p.code, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                            Text('${p.offText}${p.minOrder > 0 ? '  -  min Rs. ${p.minOrder.toStringAsFixed(0)}' : ''}${p.maxUses != null ? '  -  max ${p.maxUses} uses' : ''}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                          ]),
+                        ),
+                        AppSwitch(value: p.active, onChanged: (v) => _toastF(context, vm.setPromoActive(p, v), 'Updated')),
+                        IconButton(icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.error), onPressed: () => _toastF(context, vm.deletePromo(p), 'Deleted')),
+                      ]),
+                    ),
+                  ),
+              ]),
+      ),
+      bottomNavigationBar: BottomActionBar(child: AppButton(label: 'New promo code', icon: Icons.add, onPressed: _add)),
     );
   }
 }

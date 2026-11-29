@@ -107,16 +107,31 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   List<DeliveryZone> _zones = [];
   bool _zonesLoaded = false;
   final _notes = TextEditingController();
+  final _promo = TextEditingController();
   bool _busy = false;
+  DateTime? _scheduled; // null = as soon as possible
+  num _discount = 0;
+  String? _promoApplied;
+  String? _promoMsg;
+  bool _promoBusy = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _init());
+    _promo.addListener(() {
+      if (_promoApplied != null && _promo.text.trim().toUpperCase() != _promoApplied) {
+        setState(() {
+          _discount = 0;
+          _promoApplied = null;
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
+    _promo.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -146,6 +161,34 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return null;
   }
 
+  Future<void> _pickTime() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(context: context, initialDate: _scheduled ?? now, firstDate: now, lastDate: now.add(const Duration(days: 7)));
+    if (d == null || !mounted) return;
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_scheduled ?? now.add(const Duration(hours: 2))));
+    if (t == null || !mounted) return;
+    final dt = DateTime(d.year, d.month, d.day, t.hour, t.minute);
+    if (dt.isBefore(now.add(const Duration(minutes: 30)))) {
+      _toast(context, 'Choose a time at least 30 minutes from now', '');
+      return;
+    }
+    setState(() => _scheduled = dt);
+  }
+
+  Future<void> _applyPromo(num subtotal) async {
+    final code = _promo.text.trim();
+    if (code.isEmpty) return;
+    setState(() => _promoBusy = true);
+    final (d, err) = await context.read<CustomerOrdersViewModel>().checkPromo(code, subtotal);
+    if (!mounted) return;
+    setState(() {
+      _promoBusy = false;
+      _discount = d ?? 0;
+      _promoApplied = err == null ? code.toUpperCase() : null;
+      _promoMsg = err;
+    });
+  }
+
   Future<void> _place(CartViewModel cart, CustomerAddress? address, DeliveryZone? zone) async {
     setState(() => _busy = true);
     final res = await context.read<CustomerOrdersViewModel>().place(
@@ -155,6 +198,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           address: address,
           zoneId: zone?.id,
           notes: _notes.text,
+          scheduledFor: _scheduled,
+          promo: _promoApplied,
         );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -177,7 +222,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final address = addrs.addresses.where((a) => a.id == _addressId).firstOrNull ?? addrs.defaultAddress;
     final zone = delivery ? _zoneFor(address) : null;
     final fee = delivery ? (zone?.fee ?? 0) : 0;
-    final total = cart.subtotal + fee;
+    final disc = _promoApplied == null ? 0 : _discount;
+    final total = cart.subtotal - disc + fee;
     final double? km = (delivery && seller != null && seller.hasLocation && address != null && address.hasLocation) ? distanceKm(seller.lat!, seller.lng!, address.lat!, address.lng!) : null;
     final outsideRadius = km != null && seller != null && km > seller.maxRadiusKm;
     final blocked = delivery && (address == null || zone == null || outsideRadius);
@@ -258,7 +304,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ] else
           AppCard(color: AppColors.greenTint, borderColor: AppColors.greenTint, child: Row(children: [const Icon(Icons.storefront_outlined, color: AppColors.herbGreen), const SizedBox(width: 10), Expanded(child: Text('Pick up from ${cart.sellerName}${(seller?.address ?? '').isEmpty ? '' : '\n${seller!.address}'}', style: const TextStyle(fontWeight: FontWeight.w700, height: 1.4)))])),
         const SizedBox(height: 16),
+        const Text('When do you want it?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: AppChip('As soon as possible', selected: _scheduled == null, onTap: () => setState(() => _scheduled = null))),
+          const SizedBox(width: 8),
+          Expanded(child: AppChip(_scheduled == null ? 'Schedule for later' : dayAndTime(_scheduled!), selected: _scheduled != null, onTap: _pickTime)),
+        ]),
+        if (_scheduled != null) const Padding(padding: EdgeInsets.only(top: 6), child: Text('The chef will prepare it for this time. Tap the chip to change it.', style: TextStyle(color: AppColors.muted, fontSize: 12))),
+        const SizedBox(height: 16),
         AppTextField(label: 'Order notes (optional)', hint: 'e.g. less spicy, call at the gate', icon: Icons.edit_note, controller: _notes, maxLength: 300),
+        const SizedBox(height: 16),
+        const Text('Promo code', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+        const SizedBox(height: 8),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: AppTextField(label: '', hint: 'e.g. WELCOME50', icon: Icons.local_offer_outlined, controller: _promo)),
+          const SizedBox(width: 10),
+          Padding(padding: const EdgeInsets.only(top: 4), child: AppButton(label: 'Apply', small: true, loading: _promoBusy, onPressed: () => _applyPromo(cart.subtotal))),
+        ]),
+        if (_promoApplied != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Code $_promoApplied applied: you save ${rs(_discount)}', style: const TextStyle(color: AppColors.herbGreen, fontWeight: FontWeight.w700, fontSize: 13)))
+        else if (_promoMsg != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_promoMsg!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 13))),
         const SizedBox(height: 16),
         const Text('Payment', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
         const SizedBox(height: 8),
@@ -278,6 +343,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             for (final l in cart.lines) InfoLine('${l.quantity} x ${l.food.name}', rs(l.food.price * l.quantity)),
             const Divider(height: 18),
             InfoLine('Food subtotal', rs(cart.subtotal)),
+            if (disc > 0) InfoLine('Promo $_promoApplied', '- ${rs(disc)}'),
             InfoLine('Delivery fee', delivery ? (zone == null ? '-' : rs(fee)) : 'Free (pickup)'),
             const Divider(height: 18),
             InfoLine('Total to pay', rs(total), big: true),
@@ -288,10 +354,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ]),
       bottomNavigationBar: BottomActionBar(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (seller != null && !seller.openNow)
+          if (seller != null && !seller.openNow && _scheduled == null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Text('This kitchen is closed now. Opening hours: ${seller.hours}', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 13)),
+              child: Text('This kitchen is closed now. Opening hours: ${seller.hours}. Choose Schedule for later to order for opening time.', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 13)),
             )
           else if (blocked)
             Padding(
@@ -301,7 +367,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           AppButton(
             label: 'Confirm order  -  ${rs(total)}',
             loading: _busy,
-            onPressed: (blocked || (!canDeliver && !canPickup) || (seller != null && !seller.openNow)) ? null : () => _place(cart, address, zone),
+            onPressed: (blocked || (!canDeliver && !canPickup) || (seller != null && !seller.openNow && _scheduled == null)) ? null : () => _place(cart, address, zone),
           ),
         ]),
       ),
@@ -403,6 +469,7 @@ class _OrderCard extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(o.sellerName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)), Text('#${o.number}  -  ${dayAndTime(o.createdAt)}', style: const TextStyle(color: AppColors.muted, fontSize: 12))])),
           orderBadge(o.status),
         ]),
+        ScheduleBanner(order: o),
         const SizedBox(height: 8),
         Text(o.itemsSummary, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4)),
         const Divider(height: 22),
@@ -417,12 +484,24 @@ class _OrderCard extends StatelessWidget {
                 if (await confirmCancel(context, o) && context.mounted) _toastF(context, context.read<CustomerOrdersViewModel>().cancel(o), 'Order cancelled');
               },
             )
-          else if (o.status == OrderStatus.completed && !vm.reviewed.contains(o.id))
+          else if (o.status == OrderStatus.completed && !vm.reviewed.contains(o.id)) ...[
             AppButton(label: 'Rate', kind: AppButtonKind.soft, small: true, onPressed: () => context.push('/review/${o.id}')),
+            const SizedBox(width: 8),
+            AppButton(label: 'Order again', small: true, onPressed: () => reorderFrom(context, o)),
+          ] else if (!o.status.isActive)
+            AppButton(label: 'Order again', kind: AppButtonKind.soft, small: true, onPressed: () => reorderFrom(context, o)),
         ]),
       ]),
     );
   }
+}
+
+/// Puts the same food in the cart again and opens it.
+void reorderFrom(BuildContext context, Order o) {
+  final n = context.read<CartViewModel>().reorder(o, context.read<CatalogViewModel>());
+  if (n == 0) return _toast(context, 'Those items are not available right now.', '');
+  if (n < o.items.length) _toast(context, 'Some items are no longer available.', '');
+  context.push('/cart');
 }
 
 Future<bool> confirmCancel(BuildContext context, Order o) async {
@@ -468,6 +547,8 @@ class OrderDetailsScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(headline, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)), const SizedBox(height: 4), Text('${o.sellerName}  -  ${dayAndTime(o.createdAt)}', style: const TextStyle(color: Color(0xFFFBE9E1), fontSize: 13))]),
         ),
         const SizedBox(height: 12),
+        if (o.scheduledFor != null) ScheduleBanner(order: o),
+        const SizedBox(height: 12),
         StatusTimeline(order: o),
         const SizedBox(height: 12),
         OrderTotals(order: o),
@@ -501,6 +582,7 @@ class OrderDetailsScreen extends StatelessWidget {
             },
           ),
         ],
+        if (!o.status.isActive) ...[const SizedBox(height: 6), AppButton(label: 'Order again', icon: Icons.replay, onPressed: () => reorderFrom(context, o))],
         if (o.status == OrderStatus.completed && !vm.reviewed.contains(o.id)) ...[const SizedBox(height: 6), AppButton(label: 'Rate this order', kind: AppButtonKind.soft, icon: Icons.star_outline, onPressed: () => context.push('/review/${o.id}'))],
         Center(child: TextButton(onPressed: () => showReportDialog(context, targetType: 'order', targetId: o.id), child: const Text('Report a problem', style: TextStyle(color: AppColors.muted)))),
       ]),

@@ -162,6 +162,7 @@ class FoodItem {
   final String? imagePath;
   final String? videoPath;
   final bool available;
+  final int? dailyLimit;
   final SellerProfile? seller;
 
   const FoodItem({
@@ -174,6 +175,7 @@ class FoodItem {
     required this.imagePath,
     required this.videoPath,
     required this.available,
+    this.dailyLimit,
     this.seller,
   });
 
@@ -187,6 +189,7 @@ class FoodItem {
         imagePath: m['image_path'] as String?,
         videoPath: m['video_path'] as String?,
         available: (m['is_available'] as bool?) ?? true,
+        dailyLimit: (m['daily_limit'] as num?)?.toInt(),
         seller: m['seller_profiles'] is Map<String, dynamic> ? SellerProfile.fromMap(m['seller_profiles'] as Map<String, dynamic>) : null,
       );
 }
@@ -236,12 +239,14 @@ class CustomerAddress {
 // ---------------------------------------------------------------- orders
 
 class OrderItem {
+  final String? foodItemId;
   final String name;
   final num unitPrice;
   final int quantity;
   final num lineTotal;
-  const OrderItem({required this.name, required this.unitPrice, required this.quantity, required this.lineTotal});
+  const OrderItem({this.foodItemId, required this.name, required this.unitPrice, required this.quantity, required this.lineTotal});
   factory OrderItem.fromMap(Map<String, dynamic> m) => OrderItem(
+        foodItemId: m['food_item_id'] as String?,
         name: (m['item_name_snapshot'] as String?) ?? '',
         unitPrice: toNum(m['unit_price_snapshot']),
         quantity: toNum(m['quantity']).toInt(),
@@ -278,6 +283,9 @@ class Order {
   final List<HistoryEntry> history;
   final String sellerName;
   final String? conversationId;
+  final DateTime? scheduledFor;
+  final num discount;
+  final String? promoCode;
 
   const Order({
     required this.id,
@@ -302,6 +310,9 @@ class Order {
     required this.history,
     required this.sellerName,
     required this.conversationId,
+    this.scheduledFor,
+    this.discount = 0,
+    this.promoCode,
   });
 
   factory Order.fromMap(Map<String, dynamic> m) {
@@ -336,6 +347,9 @@ class Order {
       history: hist,
       sellerName: ((m['seller_profiles'] as Map?)?['business_name'] as String?) ?? '',
       conversationId: convId,
+      scheduledFor: m['scheduled_for'] == null ? null : toDate(m['scheduled_for']),
+      discount: toNum(m['discount']),
+      promoCode: m['promo_code'] as String?,
     );
   }
 

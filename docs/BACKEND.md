@@ -69,6 +69,13 @@ The app saves each phone's token (`register_device_token`). Every new `notificat
 * **Reports**: customers can report a chef, chefs can report a customer from an order; the admin resolves them in Reports.
 * Advisor fixes: fixed `search_path` on trigger helpers, indexes on all foreign keys, one RLS policy per action on `categories`.
 
+## Update 1: scheduled orders, daily portions, promo codes, reorder (migration 09)
+* **Scheduled orders**: create_order takes p_scheduled. It must be 30 minutes to 7 days ahead and inside the kitchen's opening hours (Pakistan time). Scheduled orders skip the closed-now check. Sellers and customers see a **Scheduled for ...** banner.
+* **Daily portions**: ood_items.daily_limit (empty = unlimited). The server counts portions ordered for that day (not cancelled/rejected) and refuses more; ood_availability() tells the app how many are left, so the card shows N left or Sold out.
+* **Promo codes**: table promo_codes (admin only). check_promo previews, create_order applies. One use per customer, optional minimum order, optional total uses, percent or Rs. amount. The discount comes off the food price and commission is charged on the discounted amount; the order stores discount and promo_code.
+* **Order again**: from a finished order the cart is refilled with the items that are still available.
+* Admin: More > Promo codes. Seller: food form > Portions per day.
+
 ## Final test list (do on the phone)
 Register customer + seller (two phones), approve the seller as admin, add menu + zone + opening hours, order, chat (reply, swipe, clear), push pop-up with the app closed, review, hide the review as admin, record a settlement, "Forgot password" link.
 

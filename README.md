@@ -8,7 +8,7 @@ Homemade food ordering marketplace for **Pir Mahal** (Customer, Seller/Home chef
 * Requirements: `HomeCrave_Requirements_Document.pdf` v1.0.
 
 ## Features
-* **Customer**: browse food and chefs, search/categories, map + distance, cart (one chef per order), cash checkout (delivery zone or pickup), live order tracking, chat with the chef (reply, seen, clear), reviews, favourites, addresses with map pin, push notifications.
+* **Customer**: browse food and chefs, search/categories, map + distance, cart (one chef per order), cash checkout (delivery zone or pickup), schedule for later, promo codes, order again, daily portions (N left / sold out), live order tracking, chat with the chef (reply, seen, clear), reviews, favourites, addresses with map pin, push notifications.
 * **Seller**: application and admin approval, menu with photo/video, delivery zones, opening hours, kitchen pin and radius, order workflow, chat, commission balance.
 * **Admin**: approvals, sellers/customers, categories, orders, commission settlements, reports, review moderation, app settings and home banner.
 
