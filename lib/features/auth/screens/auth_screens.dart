@@ -7,6 +7,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/brand_widgets.dart';
+import '../../../core/config/google_config.dart';
 import '../viewmodels/auth_view_model.dart';
 
 String? requiredRule(String? v, String what) => (v == null || v.trim().isEmpty) ? 'Please enter $what' : null;
@@ -63,6 +64,11 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _google() async {
+    final result = await context.read<AuthViewModel>().signInWithGoogle();
+    if (mounted && !result.ok) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.message ?? 'Google sign-in failed')));
+  }
+
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     final auth = context.read<AuthViewModel>();
@@ -115,6 +121,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 const SizedBox(height: 10),
                 SizedBox(width: double.infinity, child: AppButton(label: widget.admin ? 'Sign in' : 'Log in', onPressed: _submit, loading: auth.isLoading)),
+                if (!widget.admin && googleSignInEnabled) ...[
+                  const SizedBox(height: 14),
+                  const Row(children: [Expanded(child: Divider()), Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Text('or', style: TextStyle(color: AppColors.muted))), Expanded(child: Divider())]),
+                  const SizedBox(height: 14),
+                  SizedBox(width: double.infinity, child: AppButton(label: 'Continue with Google', icon: Icons.g_mobiledata, kind: AppButtonKind.secondary, onPressed: auth.isLoading ? null : _google)),
+                ],
                 if (!widget.admin) ...[
                   const SizedBox(height: 14),
                   SizedBox(width: double.infinity, child: AppButton(label: 'Create a customer account', kind: AppButtonKind.secondary, onPressed: () => context.push('/register'))),

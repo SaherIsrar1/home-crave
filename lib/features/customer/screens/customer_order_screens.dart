@@ -234,6 +234,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final double? km = (delivery && seller != null && seller.hasLocation && address != null && address.hasLocation) ? distanceKm(seller.lat!, seller.lng!, address.lat!, address.lng!) : null;
     final outsideRadius = km != null && seller != null && km > seller.maxRadiusKm;
     final blocked = delivery && (address == null || zone == null || outsideRadius);
+    final noPhone = auth.phone.trim().isEmpty;
     return Scaffold(
       appBar: const AppTopBar('Checkout'),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), children: [
@@ -376,7 +377,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ]),
       bottomNavigationBar: BottomActionBar(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (seller != null && !seller.openNow && _scheduled == null)
+          if (noPhone)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: GestureDetector(onTap: () => context.push('/profile/edit'), child: const Text('Add your phone number first so the chef can reach you. Tap here.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 13))),
+            )
+          else if (seller != null && !seller.openNow && _scheduled == null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Text('This kitchen is closed now. Opening hours: ${seller.hours}. Choose Schedule for later to order for opening time.', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 13)),
@@ -389,7 +395,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           AppButton(
             label: 'Confirm order  -  ${rs(total)}',
             loading: _busy,
-            onPressed: (blocked || (!canDeliver && !canPickup) || (seller != null && !seller.openNow && _scheduled == null)) ? null : () => _place(cart, address, zone),
+            onPressed: (noPhone || blocked || (!canDeliver && !canPickup) || (seller != null && !seller.openNow && _scheduled == null)) ? null : () => _place(cart, address, zone),
           ),
         ]),
       ),

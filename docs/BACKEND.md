@@ -84,6 +84,10 @@ The app saves each phone's token (`register_device_token`). Every new `notificat
 * **Earnings charts**: seller_sales_report(period, count) (days, weeks, months). Seller > Profile > Earnings charts.
 * **Order slip PDF**: seller order details > Print or save order slip (Android print dialog, can save as PDF).
 
+## Update 3: Google sign-in and keep-awake (migration 11)
+* **Keep awake**: .github/workflows/keep-supabase-awake.yml calls the public function ping() every 3 days so the free Supabase project does not pause. Nothing to configure (it uses the public URL and publishable key).
+* **Google sign-in**: the code is in the app; the button shows only after the Web client ID is put in lib/core/config/google_config.dart. Setup: Google Cloud Console (project of the Firebase app) > OAuth consent screen, then Credentials > an **Android** OAuth client (package com.example.home_crave plus the SHA-1 of the signing key) and a **Web application** client. Supabase > Authentication > Providers > Google: enable, paste the Web client ID and secret, switch on **Skip nonce check**. New Google users become customers; chefs still register by e-mail. Google gives no phone number, so checkout asks for one first.
+
 ## Final test list (do on the phone)
 Register customer + seller (two phones), approve the seller as admin, add menu + zone + opening hours, order, chat (reply, swipe, clear), push pop-up with the app closed, review, hide the review as admin, record a settlement, "Forgot password" link.
 
