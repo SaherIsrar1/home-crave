@@ -11,11 +11,11 @@ Firebase project for push messages and Figma for design.
 \begin{tabular}{@{}l r@{}}
 \toprule
 \textbf{Item} & \textbf{Amount} \\ \midrule
-Dart files in \texttt{lib} & 46 \\
+Dart files in \texttt{lib} & 47 \\
 Lines of Dart code & about 9\,000 \\
 Screens & 52 \\
 Database tables & 22 \\
-Database migrations & 10 \\
+Database migrations & 11 \\
 Edge Functions & 1 (\texttt{send-push}) \\
 Automated tests & 20 \\ \bottomrule
 \end{tabular}
@@ -95,6 +95,8 @@ permissions; a missing grant made every call end silently as ``skipped'' during 
   \item \textbf{Referral:} the sign-up trigger links a new customer to the inviter and creates a private reward code; the reward for the inviter is created inside \texttt{set\_order\_status} when the friend's first order is completed.
   \item \textbf{Verified kitchens, photo reviews and replies:} a protected column set only by the administrator; review photos are stored in the customer's own folder and the function checks the path.
   \item \textbf{Earnings charts:} \texttt{seller\_sales\_report} groups completed orders by day, week or month in Pakistan time and the screen draws the bars.
+  \item \textbf{Google sign-in:} the \texttt{google\_sign\_in} package obtains a Google token that Supabase exchanges for a session; the button appears only when the Web client ID is configured, new people become customers and a phone number is requested before the first order.
+  \item \textbf{Keep-awake job:} a scheduled GitHub workflow calls the public \texttt{ping()} function every three days so the free database project is not paused.
   \item \textbf{Order slip:} the \texttt{pdf} and \texttt{printing} packages produce an A5 slip that can be printed or saved as PDF.
 \end{itemize}
 
