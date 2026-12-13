@@ -18,6 +18,8 @@ import '../viewmodels/customer_view_models.dart';
 import '../../../core/utils/geo.dart';
 import '../../../core/utils/media.dart';
 import 'rewards_screen.dart';
+import 'package:latlong2/latlong.dart';
+import '../../../core/widgets/live_rider_map.dart';
 import '../../../core/widgets/media_picker_box.dart';
 
 void _toast(BuildContext context, String? error, String ok) {
@@ -577,6 +579,16 @@ class OrderDetailsScreen extends StatelessWidget {
         const SizedBox(height: 12),
         if (o.scheduledFor != null) ScheduleBanner(order: o),
         const SizedBox(height: 12),
+        if (o.status == OrderStatus.outForDelivery && o.riderId != null) ...[
+          LiveRiderMap(
+            orderId: o.id,
+            riderName: o.riderName,
+            riderPhone: o.riderPhone,
+            destination: o.address?['lat'] is num && o.address?['lng'] is num ? LatLng((o.address!['lat'] as num).toDouble(), (o.address!['lng'] as num).toDouble()) : null,
+            kitchen: seller != null && seller.hasLocation ? LatLng(seller.lat!, seller.lng!) : null,
+          ),
+          const SizedBox(height: 12),
+        ],
         StatusTimeline(order: o),
         const SizedBox(height: 12),
         OrderTotals(order: o),

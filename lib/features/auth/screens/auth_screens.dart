@@ -187,7 +187,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   final _referral = TextEditingController();
-  late bool _seller = widget.startAsSeller;
+  late int _kind = widget.startAsSeller ? 1 : 0; // 0 order, 1 sell, 2 deliver
+  bool get _seller => _kind == 1;
+  bool get _rider => _kind == 2;
 
   @override
   void dispose() {
@@ -201,7 +203,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
-    final result = await context.read<AuthViewModel>().register(_name.text, _phone.text, _email.text, _password.text, asSeller: _seller, referral: _referral.text);
+    final result = await context.read<AuthViewModel>().register(_name.text, _phone.text, _email.text, _password.text, asSeller: _seller, asRider: _rider, referral: _referral.text);
     if (!mounted) return;
     if (!result.ok) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.message ?? 'Could not register')));
@@ -222,7 +224,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final loading = context.watch<AuthViewModel>().isLoading;
     return Scaffold(
-      appBar: AppTopBar(_seller ? 'Become a home chef' : 'Create account'),
+      appBar: AppTopBar(_seller ? 'Become a home chef' : (_rider ? 'Join as a rider' : 'Create account')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
         child: Form(
@@ -230,7 +232,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SegmentTabs(labels: const ['I want to order', 'I want to sell'], index: _seller ? 1 : 0, onChanged: (i) => setState(() => _seller = i == 1)),
+              SegmentTabs(labels: const ['Order', 'Sell', 'Deliver'], index: _kind, onChanged: (i) => setState(() => _kind = i)),
               const SizedBox(height: 18),
               AppTextField(label: 'Full name', hint: 'Your full name', icon: Icons.person_outline, controller: _name, validator: (v) => requiredRule(v, 'your name')),
               const SizedBox(height: 14),
@@ -240,7 +242,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 14),
               AppTextField(label: 'Password', hint: 'At least 8 characters', icon: Icons.lock_outline, controller: _password, password: true, validator: passwordRule),
               const SizedBox(height: 14),
-              if (!_seller) ...[
+              if (_rider) const AppCard(color: AppColors.greenTint, borderColor: AppColors.greenTint, child: Text('After signing up, give your e-mail to the chef you deliver for. They add you and send you the orders.', style: TextStyle(color: AppColors.herbGreen, fontWeight: FontWeight.w700, fontSize: 12, height: 1.4))),
+              if (!_seller && !_rider) ...[
                 AppTextField(label: 'Invite code (optional)', hint: 'From a friend, for a discount', icon: Icons.card_giftcard_outlined, controller: _referral, maxLength: 12),
                 const SizedBox(height: 14),
               ],

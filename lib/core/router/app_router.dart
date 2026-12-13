@@ -11,6 +11,8 @@ import '../../features/customer/screens/customer_browse_screens.dart';
 import '../../features/customer/screens/customer_order_screens.dart';
 import '../../features/customer/screens/rewards_screen.dart';
 import '../../features/seller/screens/seller_earnings_screen.dart';
+import '../../features/rider/rider_screens.dart';
+import '../../features/seller/screens/seller_riders.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/seller/screens/seller_main_screens.dart';
 import '../../features/seller/screens/seller_onboarding_screens.dart';
@@ -77,8 +79,10 @@ GoRouter createRouter(AuthViewModel auth) {
             return allowed ? null : '/seller/status';
           }
           return (location == '/seller/apply' || location == '/seller/status') ? '/seller/dashboard' : null;
+        case UserRole.rider:
+          return (location == '/rider' || location.startsWith('/rider/') || location.startsWith('/notifications')) ? null : auth.homeRoute;
         case UserRole.customer:
-          return (location.startsWith('/seller') || location.startsWith('/admin')) ? auth.homeRoute : null;
+          return (location.startsWith('/seller') || location.startsWith('/admin') || location == '/rider' || location.startsWith('/rider/')) ? auth.homeRoute : null;
       }
     },
     routes: [
@@ -95,6 +99,9 @@ GoRouter createRouter(AuthViewModel auth) {
         path: '/chat/:id',
         builder: (_, state) => ChatScreen(conversationId: state.pathParameters['id']!, title: state.uri.queryParameters['title'] ?? 'Chat', subtitle: state.uri.queryParameters['sub'] ?? ''),
       ),
+
+      GoRoute(path: '/rider', builder: (_, _) => const RiderHomeScreen()),
+      GoRoute(path: '/rider/order/:id', builder: (_, state) => RiderDeliveryScreen(orderId: state.pathParameters['id']!)),
 
       GoRoute(path: '/map-picker', builder: (_, state) => MapPickerScreen(initial: state.extra as LatLng?, title: state.uri.queryParameters['title'] ?? 'Choose location')),
 
@@ -144,6 +151,7 @@ GoRouter createRouter(AuthViewModel auth) {
       GoRoute(path: '/seller/commission', builder: (_, _) => const SellerCommissionScreen()),
       GoRoute(path: '/seller/reviews', builder: (_, _) => const SellerReviewsScreen()),
       GoRoute(path: '/seller/earnings', builder: (_, _) => const SellerEarningsScreen()),
+      GoRoute(path: '/seller/riders', builder: (_, _) => const SellerRidersScreen()),
 
       // ---------------- admin ----------------
       StatefulShellRoute.indexedStack(

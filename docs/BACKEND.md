@@ -88,6 +88,12 @@ The app saves each phone's token (`register_device_token`). Every new `notificat
 * **Keep awake**: .github/workflows/keep-supabase-awake.yml calls the public function ping() every 3 days so the free Supabase project does not pause. Nothing to configure (it uses the public URL and publishable key).
 * **Google sign-in**: the code is in the app; the button shows only after the Web client ID is put in lib/core/config/google_config.dart. Setup: Google Cloud Console (project of the Firebase app) > OAuth consent screen, then Credentials > an **Android** OAuth client (package com.example.home_crave plus the SHA-1 of the signing key) and a **Web application** client. Supabase > Authentication > Providers > Google: enable, paste the Web client ID and secret, switch on **Skip nonce check**. New Google users become customers; chefs still register by e-mail. Google gives no phone number, so checkout asks for one first.
 
+## Update 4: riders and live tracking (migrations 13 and 14)
+* A **rider** registers in the app (Deliver tab). The chef adds them by e-mail (More > My riders) and picks one on a delivery order after accepting it.
+* The rider taps **Picked up - start delivery**; the phone shares its position (Android foreground service with a visible notification) until **Delivered**. The customer and the chef see the rider on an OpenStreetMap map that updates live.
+* Privacy: table `rider_locations` holds one point per order, readable only by that order's customer, chef, rider and the admin, and it is deleted when the order leaves `out_for_delivery`.
+* Limits: the map shows positions and straight-line distance, not a road route or arrival time.
+
 ## Final test list (do on the phone)
 Register customer + seller (two phones), approve the seller as admin, add menu + zone + opening hours, order, chat (reply, swipe, clear), push pop-up with the app closed, review, hide the review as admin, record a settlement, "Forgot password" link.
 

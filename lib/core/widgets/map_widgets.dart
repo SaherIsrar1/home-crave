@@ -61,6 +61,81 @@ class MiniMap extends StatelessWidget {
   }
 }
 
+/// Map with the kitchen, the delivery address and (when known) the rider. It follows the rider.
+class TrackingMap extends StatefulWidget {
+  final LatLng? rider;
+  final LatLng? destination;
+  final LatLng? kitchen;
+  final double height;
+  const TrackingMap({super.key, this.rider, this.destination, this.kitchen, this.height = 240});
+
+  @override
+  State<TrackingMap> createState() => _TrackingMapState();
+}
+
+class _TrackingMapState extends State<TrackingMap> {
+  final _controller = MapController();
+  bool _ready = false;
+
+  List<LatLng> get _points => [?widget.rider, ?widget.destination, ?widget.kitchen];
+
+  void _fit() {
+    if (!_ready) return;
+    final p = _points;
+    if (p.length > 1) {
+      _controller.fitCamera(CameraFit.coordinates(coordinates: p, padding: const EdgeInsets.all(48), maxZoom: 16));
+    } else if (p.length == 1) {
+      _controller.move(p.first, 15);
+    }
+  }
+
+  @override
+  void didUpdateWidget(TrackingMap old) {
+    super.didUpdateWidget(old);
+    if (old.rider != widget.rider) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _fit() : null);
+  }
+
+  Marker _pin(LatLng point, IconData icon, Color color) => Marker(
+        point: point,
+        width: 40,
+        height: 40,
+        child: Container(
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
+          child: Icon(icon, size: 20, color: Colors.white),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SizedBox(
+        height: widget.height,
+        child: FlutterMap(
+          mapController: _controller,
+          options: MapOptions(
+            initialCenter: _points.isEmpty ? kPirMahal : _points.first,
+            initialZoom: 14,
+            onMapReady: () {
+              _ready = true;
+              _fit();
+            },
+          ),
+          children: [
+            TileLayer(urlTemplate: _tiles, userAgentPackageName: _userAgent),
+            MarkerLayer(markers: [
+              if (widget.kitchen != null) _pin(widget.kitchen!, Icons.storefront, AppColors.herbGreen),
+              if (widget.destination != null) _pin(widget.destination!, Icons.home, AppColors.brown),
+              if (widget.rider != null) _pin(widget.rider!, Icons.delivery_dining, AppColors.terracotta),
+            ]),
+            const _Credit(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Full-screen map where you move the map under a fixed pin, then confirm.
 /// Opens with `context.push<LatLng>('/map-picker', extra: LatLng?)` and returns the chosen point.
 class MapPickerScreen extends StatefulWidget {

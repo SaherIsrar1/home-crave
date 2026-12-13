@@ -10,7 +10,7 @@ import '../../../core/services/push_service.dart';
 import '../../../core/utils/error_text.dart';
 import '../../common/models/models.dart';
 
-enum UserRole { customer, seller, admin }
+enum UserRole { customer, seller, admin, rider }
 
 /// Result of a sign-in / registration attempt, so screens can show the right message.
 class AuthResult {
@@ -61,17 +61,20 @@ class AuthViewModel extends ChangeNotifier {
   UserRole get role => switch (_profile?['role']) {
         'admin' => UserRole.admin,
         'seller' => UserRole.seller,
+        'rider' => UserRole.rider,
         _ => UserRole.customer,
       };
   bool get isAdmin => role == UserRole.admin;
   bool get isSeller => role == UserRole.seller;
   bool get isCustomer => role == UserRole.customer;
+  bool get isRider => role == UserRole.rider;
 
   /// A seller can only use the selling screens once the admin has approved them.
   bool get sellerApproved => _seller?.status == ApprovalStatus.approved;
 
   String get homeRoute {
     if (isAdmin) return '/admin/dashboard';
+    if (isRider) return '/rider';
     if (isSeller) return _seller == null ? '/seller/apply' : (sellerApproved ? '/seller/dashboard' : '/seller/status');
     return '/home';
   }
@@ -180,14 +183,14 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Public registration creates a customer, or a seller account when [asSeller] is true
   /// (a database trigger decides; nobody can register as admin).
-  Future<AuthResult> register(String name, String phone, String email, String password, {bool asSeller = false, String referral = ''}) async {
+  Future<AuthResult> register(String name, String phone, String email, String password, {bool asSeller = false, bool asRider = false, String referral = ''}) async {
     _isLoading = true;
     notifyListeners();
     try {
       final res = await supabase.auth.signUp(
         email: email.trim(),
         password: password,
-        data: {'full_name': name.trim(), 'phone': phone.trim(), if (asSeller) 'intended_role': 'seller', if (!asSeller && referral.trim().isNotEmpty) 'referral_code': referral.trim()},
+        data: {'full_name': name.trim(), 'phone': phone.trim(), if (asSeller) 'intended_role': 'seller', if (asRider) 'intended_role': 'rider', if (!asSeller && !asRider && referral.trim().isNotEmpty) 'referral_code': referral.trim()},
       );
       if (res.session == null) return const AuthResult(ok: true, needsEmailConfirmation: true);
       await _onSession(res.session);

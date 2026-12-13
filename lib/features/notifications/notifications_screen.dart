@@ -28,6 +28,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void _open(BuildContext context, String type, String? related) {
     final auth = context.read<AuthViewModel>();
     if (related == null) return;
+    if (auth.isRider) {
+      if (type == 'rider_assigned' || type.startsWith('order')) context.push('/rider/order/$related');
+      return;
+    }
     if (type == 'message') {
       context.push('/chat/$related?title=Chat');
       return;

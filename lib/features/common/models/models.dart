@@ -289,6 +289,9 @@ class Order {
   final DateTime? scheduledFor;
   final num discount;
   final String? promoCode;
+  final String? riderId;
+  final String riderName;
+  final String riderPhone;
 
   const Order({
     required this.id,
@@ -316,6 +319,9 @@ class Order {
     this.scheduledFor,
     this.discount = 0,
     this.promoCode,
+    this.riderId,
+    this.riderName = '',
+    this.riderPhone = '',
   });
 
   factory Order.fromMap(Map<String, dynamic> m) {
@@ -353,6 +359,9 @@ class Order {
       scheduledFor: m['scheduled_for'] == null ? null : toDate(m['scheduled_for']),
       discount: toNum(m['discount']),
       promoCode: m['promo_code'] as String?,
+      riderId: m['rider_id'] as String?,
+      riderName: (m['rider_name'] as String?) ?? '',
+      riderPhone: (m['rider_phone'] as String?) ?? '',
     );
   }
 
