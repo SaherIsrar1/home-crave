@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'urdu.dart';
@@ -20,8 +20,20 @@ class Language extends ChangeNotifier {
   Future<void> toggle() async {
     _urdu = !_urdu;
     notifyListeners();
+    _redrawEverything();
     final p = await SharedPreferences.getInstance();
     await p.setString(_key, _urdu ? 'ur' : 'en');
+  }
+
+  /// Screens contain fixed (const) widgets that Flutter would not redraw by itself, so after a
+  /// language change every widget on screen is asked to build again.
+  void _redrawEverything() {
+    void visit(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
   }
 
   @visibleForTesting

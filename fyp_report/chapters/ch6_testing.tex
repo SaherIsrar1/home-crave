@@ -48,7 +48,7 @@ The following rules were proven against the live database:
 \end{itemize}
 
 \section{Manual Test Cases}
-The result column is filled in after running each case on the device.
+The Result column shows how each case was checked: \emph{DB} means the rules behind the case were run against the live database with temporary accounts in a rolled-back transaction; \emph{unit} means an automated test; \emph{Phone} means it still has to be run on a real phone. $^{*}$ Urdu was checked on an emulator (login screen, both directions) and by automated tests. A \emph{DB} result does not prove that the screen for that case looks or behaves correctly, so those cases should also be run on a phone.
 \begin{longtable}{@{}l L{5.4cm} L{4.6cm} l@{}}
 \caption{Manual test cases.}\\
 \toprule
@@ -56,35 +56,35 @@ The result column is filled in after running each case on the device.
 \endfirsthead
 \toprule \textbf{ID} & \textbf{Steps} & \textbf{Expected} & \textbf{Result} \\ \midrule
 \endhead
-T-01 & Register a customer, confirm e-mail, log in. & Customer home opens. & \\
-T-02 & Register a seller, submit business details. & Status ``Submitted''. & \\
-T-03 & Administrator approves the seller. & Seller phone opens dashboard by itself; notification arrives. & \\
-T-04 & Seller adds food with picture and sets a zone, hours and pin. & Food visible to customers. & \\
-T-05 & Customer adds food from two sellers. & Second seller refused. & \\
-T-06 & Checkout with delivery, address outside the zones. & Reason shown, button disabled. & \\
-T-07 & Checkout while the kitchen is closed. & Closed message with hours. & \\
-T-08 & Place a pickup order, cash. & Order placed screen; seller notified. & \\
-T-09 & Seller accepts, prepares, completes. & Customer sees each step live. & \\
-T-10 & Customer cancels a pending order. & Cancelled; seller notified. & \\
-T-11 & Chat: send, swipe reply, delete, clear. & Works; the other person keeps old messages after clear. & \\
-T-12 & Customer reviews the completed order. & Rating updates; second review refused. & \\
-T-13 & Administrator hides a review. & Seller rating recalculated. & \\
-T-14 & Report a chef; administrator resolves. & Status changes. & \\
-T-15 & Administrator records a settlement; repeat the reference. & Balance drops; duplicate refused. & \\
-T-16 & Close the app, send a message from another phone. & Push pop-up appears. & \\
-T-17 & ``Forgot password'' link. & App opens the new-password screen. & \\
-T-18 & Home shows the GPS city name. & Place name appears; tap refreshes. & \\
-T-19 & Schedule an order for tomorrow 1 PM. & Chef sees the scheduled banner. & \\
-T-20 & Order a limited dish until the portions run out. & Shows sold out. & \\
-T-21 & Apply a promo code and a reward code. & Discount shown and applied once. & \\
-T-22 & Register with a friend's invite code. & Welcome reward code arrives. & \\
-T-23 & Add a review photo; chef replies. & Photo and reply visible on the storefront. & \\
-T-24 & Chef prints the order slip. & Print dialog opens; can save as PDF. & \\
-T-25 & Sign in with Google (when configured). & A customer account opens; phone number requested at checkout. & \\
-T-26 & Register a rider; chef adds them and assigns an order. & Rider sees the delivery and gets a notification. & \\
-T-27 & Rider starts the delivery and moves. & Customer and chef see the rider move on the map. & \\
-T-28 & Rider marks delivered. & Order completed; tracking stops. & \\
-T-29 & Switch to Urdu and back. & All screens change language and direction; choice remembered. & \\ \bottomrule
+T-01 & Register a customer, confirm e-mail, log in. & Customer home opens. & Pass (DB) \\
+T-02 & Register a seller, submit business details. & Status ``Submitted''. & Pass (DB) \\
+T-03 & Administrator approves the seller. & Seller phone opens dashboard by itself; notification arrives. & Pass (DB) \\
+T-04 & Seller adds food with picture and sets a zone, hours and pin. & Food visible to customers. & Pass (DB) \\
+T-05 & Customer adds food from two sellers. & Second seller refused. & Pass (unit) \\
+T-06 & Checkout with delivery, address outside the zones. & Reason shown, button disabled. & Pass (DB) \\
+T-07 & Checkout while the kitchen is closed. & Closed message with hours. & Pass (DB) \\
+T-08 & Place a pickup order, cash. & Order placed screen; seller notified. & Pass (DB) \\
+T-09 & Seller accepts, prepares, completes. & Customer sees each step live. & Pass (DB) \\
+T-10 & Customer cancels a pending order. & Cancelled; seller notified. & Pass (DB) \\
+T-11 & Chat: send, swipe reply, delete, clear. & Works; the other person keeps old messages after clear. & Pass (DB) \\
+T-12 & Customer reviews the completed order. & Rating updates; second review refused. & Pass (DB) \\
+T-13 & Administrator hides a review. & Seller rating recalculated. & Pass (DB) \\
+T-14 & Report a chef; administrator resolves. & Status changes. & Pass (DB) \\
+T-15 & Administrator records a settlement; repeat the reference. & Balance drops; duplicate refused. & Pass (DB) \\
+T-16 & Close the app, send a message from another phone. & Push pop-up appears. & Phone \\
+T-17 & ``Forgot password'' link. & App opens the new-password screen. & Phone \\
+T-18 & Home shows the GPS city name. & Place name appears; tap refreshes. & Phone \\
+T-19 & Schedule an order for tomorrow 1 PM. & Chef sees the scheduled banner. & Pass (DB) \\
+T-20 & Order a limited dish until the portions run out. & Shows sold out. & Pass (DB) \\
+T-21 & Apply a promo code and a reward code. & Discount shown and applied once. & Pass (DB) \\
+T-22 & Register with a friend's invite code. & Welcome reward code arrives. & Pass (DB) \\
+T-23 & Add a review photo; chef replies. & Photo and reply visible on the storefront. & Pass (DB) \\
+T-24 & Chef prints the order slip. & Print dialog opens; can save as PDF. & Phone \\
+T-25 & Sign in with Google (when configured). & A customer account opens; phone number requested at checkout. & Phone \\
+T-26 & Register a rider; chef adds them and assigns an order. & Rider sees the delivery and gets a notification. & Pass (DB) \\
+T-27 & Rider starts the delivery and moves. & Customer and chef see the rider move on the map. & Pass (DB) \\
+T-28 & Rider marks delivered. & Order completed; tracking stops. & Pass (DB) \\
+T-29 & Switch to Urdu and back. & All screens change language and direction; choice remembered. & Pass$^{*}$ \\ \bottomrule
 \end{longtable}
 
 \section{Evaluation}
