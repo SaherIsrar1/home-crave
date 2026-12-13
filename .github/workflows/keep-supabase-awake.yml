@@ -1,11 +1,11 @@
 name: Keep Supabase awake
 
 # Supabase free projects can pause after about a week without activity.
-# This job calls a tiny public database function every 3 days so the project stays active.
+# This job calls a tiny public database function every day; the function writes a row, which counts as database activity.
 # (The URL and publishable key are the same public values that are inside the app.)
 on:
   schedule:
-    - cron: "41 6 */3 * *"
+    - cron: "41 6 * * *"
   workflow_dispatch: {}
 
 jobs:
