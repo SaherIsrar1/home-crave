@@ -18,26 +18,30 @@ String? emailRule(String? v) {
 
 String? passwordRule(String? v) => (v == null || v.length < 8) ? 'Use at least 8 characters' : null;
 
-/// Shown while the saved login is being restored.
+/// Shown for a moment at start-up while the saved login is restored: the matki, name and slogan.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const HomeCraveLogo(size: 120),
-            const SizedBox(height: 18),
-            const Wordmark(size: 40),
-            const SizedBox(height: 6),
-            const Text('Homemade Food, Made with Love.', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700, fontSize: 16)),
-            const SizedBox(height: 28),
-            const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.terracotta)),
-          ],
-        ),
+    return const Scaffold(
+      backgroundColor: Color(0xFFFFF9F0),
+      body: SafeArea(
+        child: Stack(children: [
+          Center(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 40),
+              child: Image(image: AssetImage('assets/brand/splash-lockup.png'), width: 340, semanticLabel: 'HomeCrave. Ghar ka khana, dil se'),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 28),
+              child: Text('PIR MAHAL', style: TextStyle(color: Color(0xFF9A8A7E), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 5)),
+            ),
+          ),
+        ]),
       ),
     );
   }

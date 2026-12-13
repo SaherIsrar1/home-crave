@@ -33,7 +33,15 @@ class AuthViewModel extends ChangeNotifier {
       _onSession(data.session);
     });
     _onSession(supabase.auth.currentSession);
+    // Keep the splash on screen long enough to be seen, even when the login is restored at once.
+    _splashTimer = Timer(const Duration(milliseconds: 2000), () {
+      _splashHeld = false;
+      notifyListeners();
+    });
   }
+
+  Timer? _splashTimer;
+  bool _splashHeld = true;
 
   StreamSubscription<AuthState>? _sub;
   Map<String, dynamic>? _profile;
@@ -44,7 +52,7 @@ class AuthViewModel extends ChangeNotifier {
   String? notice; // shown on the login screen (e.g. "account suspended")
   bool recovering = false; // true while the person is choosing a new password
 
-  bool get isRestoring => _restoring;
+  bool get isRestoring => _restoring || _splashHeld;
   bool get isLoading => _isLoading;
   bool get isLoggedIn => _profile != null;
   String? get userId => _profile?['id'] as String?;
@@ -264,6 +272,7 @@ class AuthViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _sub?.cancel();
+    _splashTimer?.cancel();
     super.dispose();
   }
 }
