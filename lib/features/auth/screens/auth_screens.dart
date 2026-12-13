@@ -1,5 +1,7 @@
+import 'package:home_crave/core/i18n/language_button.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -100,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const HomeCraveLogo(size: 56),
+                const Row(children: [HomeCraveLogo(size: 56), Spacer(), LanguageButton()]),
                 const SizedBox(height: 18),
                 Text(widget.admin ? 'Admin console' : 'Welcome back', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),

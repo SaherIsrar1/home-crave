@@ -1,5 +1,8 @@
+import 'package:home_crave/core/i18n/language_button.dart';
+import 'package:home_crave/core/i18n/language.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -26,7 +29,7 @@ Future<void> _toastF(BuildContext context, Future<String?> result, String ok) as
 
 Widget _search(String hint, ValueChanged<String> onChanged) => TextField(
       onChanged: onChanged,
-      decoration: InputDecoration(hintText: hint, prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.muted), isDense: true),
+      decoration: InputDecoration(hintText: tr(hint), prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.muted), isDense: true),
     );
 
 Widget _list<T>(AdminViewModel vm, List<T> items, Future<void> Function() reload, Widget Function(T) build, {required String emptyTitle, String? emptyText, IconData icon = Icons.inbox_outlined}) {
@@ -756,7 +759,7 @@ class AdminMoreScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-          const Text('More', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+          const Row(children: [Expanded(child: Text('More', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800))), LanguageButton()]),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(16),

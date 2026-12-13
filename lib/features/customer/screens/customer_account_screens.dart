@@ -1,5 +1,7 @@
+import 'package:home_crave/core/i18n/language_button.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -85,7 +87,7 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-          const Text('Profile', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+          const Row(children: [Expanded(child: Text('Profile', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800))), LanguageButton()]),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(16),

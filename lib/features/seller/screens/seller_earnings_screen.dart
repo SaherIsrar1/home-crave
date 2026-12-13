@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/config/supabase_client.dart';
 import '../../../core/theme/app_colors.dart';

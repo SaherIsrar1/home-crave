@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../theme/app_colors.dart';
 
@@ -17,7 +18,7 @@ class ExitGuard extends StatelessWidget {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Exit Moments Salon?'),
+        title: const Text('Exit HomeCrave?'),
         content: const Text('Do you want to close the app?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Stay')),

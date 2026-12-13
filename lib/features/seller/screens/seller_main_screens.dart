@@ -1,7 +1,10 @@
+import 'package:home_crave/core/i18n/language_button.dart';
+import 'package:home_crave/core/i18n/language.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/utils/receipt_pdf.dart';
 import 'seller_riders.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -250,7 +253,7 @@ Future<void> confirmReject(BuildContext context, Order o) async {
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         const Text('The customer will be told. You can add a short reason.'),
         const SizedBox(height: 12),
-        TextField(controller: reason, maxLength: 120, decoration: const InputDecoration(hintText: 'Reason (optional)')),
+        TextField(controller: reason, maxLength: 120, decoration: InputDecoration(hintText: tr('Reason (optional)'))),
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Back')),
@@ -453,7 +456,7 @@ class SellerProfileScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
-            const Text('Profile', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+            const Row(children: [Expanded(child: Text('Profile', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800))), LanguageButton()]),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(16),

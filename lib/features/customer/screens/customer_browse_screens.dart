@@ -1,5 +1,7 @@
+import 'package:home_crave/core/i18n/language.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
@@ -326,7 +328,7 @@ class _SearchScreenState extends State<SearchScreen> {
               controller: _controller,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Search food, chefs or categories',
+                hintText: tr('Search food, chefs or categories'),
                 prefixIcon: const Icon(Icons.search, color: AppColors.muted),
                 suffixIcon: q.isEmpty ? null : IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => setState(_controller.clear)),
               ),

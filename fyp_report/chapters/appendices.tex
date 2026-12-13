@@ -16,7 +16,10 @@
 08 & Table permissions for the \texttt{service\_role} used by the Edge Function \\
 09 & Scheduled orders, daily portions and promo codes \\
 10 & Verified kitchens, photo reviews with replies, referral rewards and the sales report \\
-11 & Public ping function used by the keep-awake job \\ \bottomrule
+11 & Public ping function used by the keep-awake job \\
+12 & The ping writes a row, so it counts as database activity \\
+13 & Rider role \\
+14 & Riders, order assignment, live location with privacy rules \\ \bottomrule
 \end{tabularx}
 \end{table}
 
@@ -41,13 +44,14 @@
 \texttt{register\_device\_token} & Save the phone for push. \\
 \texttt{check\_promo}, \texttt{food\_availability} & Preview a promo code; portions left today. \\
 \texttt{set\_seller\_verified}, \texttt{reply\_to\_review} & Verified mark; chef reply. \\
+\texttt{add\_rider}, \texttt{assign\_rider}, \texttt{update\_rider\_location} & Manage riders; share position. \\
 \texttt{my\_rewards}, \texttt{seller\_sales\_report} & Reward codes; earnings report. \\ \bottomrule
 \end{tabularx}
 \end{table}
 
 \chapter{Setup Guide}
 \begin{enumerate}
-  \item Create a Supabase project and run the migrations 01 to 11 in order.
+  \item Create a Supabase project and run the migrations 01 to 14 in order.
   \item Deploy the Edge Function \texttt{send-push} and add the secret \texttt{FCM\_SERVICE\_ACCOUNT}.
   \item Put the project address and publishable key in \texttt{supabase\_config.dart}.
   \item Add the redirect \texttt{homecrave://reset-password} in Supabase Authentication settings.

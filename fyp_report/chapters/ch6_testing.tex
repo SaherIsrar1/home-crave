@@ -21,7 +21,8 @@ Testing combined four levels \cite{sommerville2016,pressman2014}:
 \texttt{geo\_test} & Haversine distance and distance text. & Passed \\
 \texttt{seller\_hours\_test} & Opening hours in Pakistan time, overnight hours, 12-hour text, location flag. & Passed \\
 \texttt{update\_features\_test} & Daily limit, scheduled order and discount fields, review photo and reply, verified flag, promo text. & Passed \\
-Total & 20 automated tests & \textbf{20 / 20 passed} \\
+\texttt{urdu\_test} & Sentences with changing parts are translated; no screen text is left without an Urdu translation. & Passed \\
+Total & 22 automated tests & \textbf{22 / 22 passed} \\
 \texttt{flutter analyze} & Static analysis of the project & No issues found \\ \bottomrule
 \end{tabularx}
 \end{table}
@@ -42,7 +43,8 @@ The following rules were proven against the live database:
   \item a dish with a daily limit refuses orders above the portions left;
   \item the referral reward is created for the inviter only when the friend's first order is completed;
   \item a chef cannot remove the verified mark, and a customer cannot change the referral code;
-  \item a review photo outside the customer's own folder is refused.
+  \item a review photo outside the customer's own folder is refused;
+  \item a rider cannot share a position before starting the delivery, a stranger cannot see or move it, and it is deleted after delivery.
 \end{itemize}
 
 \section{Manual Test Cases}
@@ -78,7 +80,11 @@ T-21 & Apply a promo code and a reward code. & Discount shown and applied once. 
 T-22 & Register with a friend's invite code. & Welcome reward code arrives. & \\
 T-23 & Add a review photo; chef replies. & Photo and reply visible on the storefront. & \\
 T-24 & Chef prints the order slip. & Print dialog opens; can save as PDF. & \\
-T-25 & Sign in with Google (when configured). & A customer account opens; phone number requested at checkout. & \\ \bottomrule
+T-25 & Sign in with Google (when configured). & A customer account opens; phone number requested at checkout. & \\
+T-26 & Register a rider; chef adds them and assigns an order. & Rider sees the delivery and gets a notification. & \\
+T-27 & Rider starts the delivery and moves. & Customer and chef see the rider move on the map. & \\
+T-28 & Rider marks delivered. & Order completed; tracking stops. & \\
+T-29 & Switch to Urdu and back. & All screens change language and direction; choice remembered. & \\ \bottomrule
 \end{longtable}
 
 \section{Evaluation}

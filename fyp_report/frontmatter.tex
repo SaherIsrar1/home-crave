@@ -77,11 +77,11 @@ Many women and men in small cities cook excellent food at home, but they have no
 Orders arrive through WhatsApp messages, phone calls and word of mouth; prices are repeated again and again,
 orders are forgotten, and customers cannot tell whether a cook is trustworthy or still open. Large delivery
 platforms serve restaurants, not home kitchens. This project presents \textbf{HomeCrave}, an Android mobile
-marketplace for Pir Mahal with three kinds of users: \emph{customers} browse homemade food and home chefs,
+marketplace for Pir Mahal with four kinds of users, in English or Urdu: \emph{customers} browse homemade food and home chefs,
 fill a cart from one chef, pay cash on delivery or pickup, follow the order live, chat with the chef and leave
 reviews; \emph{sellers} (home chefs) apply, are approved by the administrator, publish a menu with photos and
 videos, set delivery zones, opening hours and a delivery radius on a free map, and run each order from
-\emph{accepted} to \emph{completed}; and the \emph{administrator} approves and suspends sellers, manages
+\emph{accepted} to \emph{completed}; \emph{riders} carry delivery orders and share their position live on a map; and the \emph{administrator} approves and suspends sellers, manages
 categories, reads reports, moderates reviews and records the manual settlement of the platform commission.
 
 \iffinalreport
@@ -91,8 +91,8 @@ Security, file storage and real-time updates, while Firebase Cloud Messaging del
 use the free OpenStreetMap data. All important rules, such as prices, commission, opening hours, delivery
 distance and the allowed order status steps, are enforced inside the database through checked functions, so the
 app cannot be tricked into breaking them. The system was verified with automated tests, database scenario checks
-and a manual test plan. The result is a complete marketplace with 22 database tables, 52 screens and about
-9\,000 lines of Dart code.
+and a manual test plan. The result is a complete marketplace with 24 database tables, 55 screens and about
+10\,700 lines of Dart code.
 \else
 This report covers the first two chapters of the project: the introduction (problem, objectives, scope,
 methodology and plan) and the literature review (existing systems, technologies and the gap this project fills).

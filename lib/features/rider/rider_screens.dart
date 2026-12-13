@@ -1,6 +1,8 @@
+import 'package:home_crave/core/i18n/language_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -110,6 +112,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
                   Text(auth.name, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                 ]),
               ),
+              const LanguageButton(),
+              const SizedBox(width: 8),
               RoundIconButton(icon: Icons.notifications_none, badge: unread, onTap: () => context.push('/notifications')),
               const SizedBox(width: 8),
               RoundIconButton(

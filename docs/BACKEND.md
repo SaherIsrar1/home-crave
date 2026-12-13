@@ -94,6 +94,11 @@ The app saves each phone's token (`register_device_token`). Every new `notificat
 * Privacy: table `rider_locations` holds one point per order, readable only by that order's customer, chef, rider and the admin, and it is deleted when the order leaves `out_for_delivery`.
 * Limits: the map shows positions and straight-line distance, not a road route or arrival time.
 
+## Update 5: Urdu
+* Switch with the button on the login screen or in Profile / More; the choice is remembered. Urdu lays out right to left.
+* Text lives in `lib/core/i18n/urdu.dart`. `test/urdu_test.dart` fails if a new screen sentence has no translation.
+* Not translated: push notifications (sent by the server), the PDF order slip, dates, and anything people type.
+
 ## Final test list (do on the phone)
 Register customer + seller (two phones), approve the seller as admin, add menu + zone + opening hours, order, chat (reply, swipe, clear), push pop-up with the app closed, review, hide the review as admin, record a settlement, "Forgot password" link.
 

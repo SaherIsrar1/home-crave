@@ -8,25 +8,24 @@ administrator can control sellers, categories, complaints, reviews and commissio
 decision was to keep every business rule inside the database through Row Level Security and checked functions,
 which makes the system safe even if the phone application is modified. The whole solution runs on free services.
 
-The objectives of Chapter~1 were met: the three roles, one-seller carts, cash payment, delivery and pickup,
-maps and radius, notifications, chat and moderation are all working, and the work was tested at unit, database
-and device level.
+The objectives of Chapter~1 were met: the user roles (now including riders), one-seller carts, cash payment, delivery and pickup,
+maps and radius, notifications, chat and moderation are all working, and the work was checked with automated tests and database scenarios; the manual test cases in Chapter~6 are for testing on phones.
 
 \section{Limitations}
 \begin{itemize}
   \item Payment is cash only; commission is settled manually.
-  \item Android only; screens are in English.
+  \item Android only. Push notifications, the printed order slip and dates remain in English.
   \item The free hosting tier can pause an inactive database.
   \item The public map tile server is suited to light use.
-  \item Delivery is arranged by the seller; there is no rider tracking.
+  \item Each chef assigns their own riders; the map shows positions and straight-line distance, not the road route or arrival time.
 \end{itemize}
 
 \section{Future Work}
 \begin{itemize}
   \item Online payment through a local wallet or bank gateway and automatic settlement.
-  \item Urdu language and right-to-left layout.
-  \item Delivery-rider mode with live location.
-  \item Scheduled orders and daily specials.
+  \item Urdu push notifications and order slips.
+  \item Road routes and arrival-time estimates for riders.
+  \item Daily specials announced to followers.
   \item An iPhone build and a web dashboard for the administrator.
   \item Self-hosted or paid map tiles if usage grows.
 \end{itemize}

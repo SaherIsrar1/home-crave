@@ -1,3 +1,4 @@
+import 'package:home_crave/core/i18n/language.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -82,11 +83,19 @@ class _AppViewState extends State<_AppView> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      title: 'HomeCrave',
-      theme: AppTheme.light,
-      routerConfig: _router,
+    return ListenableBuilder(
+      listenable: Language.instance,
+      builder: (context, _) => MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        title: 'HomeCrave',
+        theme: AppTheme.light,
+        routerConfig: _router,
+        // Urdu reads right to left. The key rebuilds the screens when the language changes.
+        builder: (context, child) => Directionality(
+          textDirection: Language.instance.isUrdu ? TextDirection.rtl : TextDirection.ltr,
+          child: KeyedSubtree(key: ValueKey(Language.instance.isUrdu), child: child!),
+        ),
+      ),
     );
   }
 }

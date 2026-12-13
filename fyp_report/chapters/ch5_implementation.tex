@@ -11,13 +11,13 @@ Firebase project for push messages and Figma for design.
 \begin{tabular}{@{}l r@{}}
 \toprule
 \textbf{Item} & \textbf{Amount} \\ \midrule
-Dart files in \texttt{lib} & 47 \\
-Lines of Dart code & about 9\,000 \\
-Screens & 52 \\
-Database tables & 22 \\
-Database migrations & 11 \\
+Dart files in \texttt{lib} & 55 \\
+Lines of Dart code & about 10\,700 \\
+Screens & 55 \\
+Database tables & 24 \\
+Database migrations & 14 \\
 Edge Functions & 1 (\texttt{send-push}) \\
-Automated tests & 20 \\ \bottomrule
+Automated tests & 22 \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -97,6 +97,8 @@ permissions; a missing grant made every call end silently as ``skipped'' during 
   \item \textbf{Earnings charts:} \texttt{seller\_sales\_report} groups completed orders by day, week or month in Pakistan time and the screen draws the bars.
   \item \textbf{Google sign-in:} the \texttt{google\_sign\_in} package obtains a Google token that Supabase exchanges for a session; the button appears only when the Web client ID is configured, new people become customers and a phone number is requested before the first order.
   \item \textbf{Keep-awake job:} a scheduled GitHub workflow calls the public \texttt{ping()} function every three days so the free database project is not paused.
+  \item \textbf{Riders and live tracking:} a fourth role; the chef assigns an order, and while it is out for delivery an Android foreground service sends the rider's GPS position to \texttt{update\_rider\_location}. Row Level Security shows it only to that order's customer, chef and rider, the map updates through Realtime, and a trigger deletes it after delivery.
+  \item \textbf{Urdu:} a translating \texttt{Text} widget looks each sentence up in a dictionary, including sentences with changing parts, and the layout switches to right to left. An automated test fails if any screen text has no translation. Names and chat messages typed by people are never translated.
   \item \textbf{Order slip:} the \texttt{pdf} and \texttt{printing} packages produce an A5 slip that can be printed or saved as PDF.
 \end{itemize}
 

@@ -1,6 +1,9 @@
+import 'package:material_ui/material_ui.dart' as raw;
+import 'package:home_crave/core/i18n/language.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -230,7 +233,7 @@ class _Bubble extends StatelessWidget {
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               if (message.isReply) _Quote(message: message, mine: mine, me: me),
-              Text(message.text, style: TextStyle(color: mine ? Colors.white : AppColors.brown, height: 1.4)),
+              raw.Text(message.text, style: TextStyle(color: mine ? Colors.white : AppColors.brown, height: 1.4)),
               const SizedBox(height: 3),
               Align(
                 alignment: Alignment.centerRight,
@@ -270,7 +273,7 @@ class _Quote extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text(quotedMine ? 'You' : 'Them', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: mine ? Colors.white : AppColors.terracottaDark)),
-        Text(message.replyPreview ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: mine ? Colors.white70 : AppColors.muted)),
+        raw.Text(message.replyPreview ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: mine ? Colors.white70 : AppColors.muted)),
       ]),
     );
   }
@@ -295,7 +298,7 @@ class _ReplyBar extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Replying to ${mine ? 'yourself' : 'them'}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.terracottaDark)),
-            Text(r.previewText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            raw.Text(r.previewText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
         IconButton(icon: const Icon(Icons.close, size: 20), onPressed: () => context.read<ChatViewModel>().setReply(null)),
@@ -347,7 +350,7 @@ class _InputBarState extends State<_InputBar> {
             maxLines: 4,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
             decoration: InputDecoration(
-              hintText: 'Type a message',
+              hintText: tr('Type a message'),
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: AppColors.border)),

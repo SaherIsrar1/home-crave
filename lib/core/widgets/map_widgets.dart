@@ -1,8 +1,10 @@
+import 'package:material_ui/material_ui.dart' as raw;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../theme/app_colors.dart';
 import '../utils/geo.dart';
@@ -18,7 +20,7 @@ class _Credit extends StatelessWidget {
   const _Credit();
 
   @override
-  Widget build(BuildContext context) => const SimpleAttributionWidget(source: Text('OpenStreetMap contributors', style: TextStyle(fontSize: 10)));
+  Widget build(BuildContext context) => const SimpleAttributionWidget(source: raw.Text('OpenStreetMap contributors', style: TextStyle(fontSize: 10)));
 }
 
 /// A small map with one pin. Not draggable: use it to show where something is.

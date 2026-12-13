@@ -1,3 +1,4 @@
+import 'package:home_crave/core/i18n/language.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,6 +13,7 @@ Future<void> main() async {
   // The saved login (if any) is restored here, so people stay signed in.
   await Supabase.initialize(url: SupabaseConfig.url, publishableKey: SupabaseConfig.publishableKey);
   await PushService.init();
+  await Language.instance.load();
 
   runApp(const HomeCraveApp());
 }

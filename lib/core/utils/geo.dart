@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
 /// Pir Mahal (the launch city): where maps open when there is no pin yet.

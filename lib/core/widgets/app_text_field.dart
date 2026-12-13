@@ -1,5 +1,7 @@
+import 'package:home_crave/core/i18n/language.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:home_crave/core/i18n/tr_text.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../theme/app_colors.dart';
 
@@ -62,7 +64,12 @@ class _AppTextFieldState extends State<AppTextField> {
           keyboardType: widget.keyboardType,
           maxLines: widget.password ? 1 : widget.maxLines,
           maxLength: widget.maxLength,
-          validator: widget.validator,
+          validator: widget.validator == null
+              ? null
+              : (v) {
+                  final problem = widget.validator!(v);
+                  return problem == null ? null : tr(problem);
+                },
           onChanged: widget.onChanged,
           onFieldSubmitted: widget.onSubmitted,
           inputFormatters: widget.formatters,
@@ -72,7 +79,7 @@ class _AppTextFieldState extends State<AppTextField> {
           buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
           style: const TextStyle(fontSize: 15),
           decoration: InputDecoration(
-            hintText: widget.hint,
+            hintText: widget.hint == null ? null : tr(widget.hint!),
             prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 20, color: AppColors.muted),
             suffixIcon: widget.password
                 ? IconButton(
